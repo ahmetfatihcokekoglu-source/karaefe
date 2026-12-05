@@ -1,0 +1,7 @@
+{
+  "_aciklama": "Taksit farkı oranları. Taksitli fiyat = YUVARLA(nakit × (1 + oran)). Oranı değiştirip build.py'yi çalıştırmak tüm listeyi günceller.",
+  "_kaynak": "Fatih, 05.12.2026: Starwood taksit farkları, tüm gruplara aynı uygulanır.",
+  "3": 0.055,
+  "6": 0.105,
+  "9": 0.15
+}

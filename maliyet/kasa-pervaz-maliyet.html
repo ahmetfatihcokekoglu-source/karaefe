@@ -25,6 +25,7 @@
   .box.res { background:#f1f8f3; border-color:#bfe0cb; }
   .box.res .val { color:var(--ok); font-size:24px; }
   h2 { font-size:15px; margin:18px 0 8px; color:var(--acc); text-transform:uppercase; letter-spacing:.04em; }
+  h3 { font-size:14px; margin:14px 0 6px; color:#555; }
   table { border-collapse:collapse; width:100%; font-size:14px; }
   th, td { border:1px solid var(--line); padding:6px 9px; text-align:right; }
   th { background:#f1ede4; }
@@ -72,7 +73,9 @@
   <div class="uyari" id="k_uyari" style="display:none"></div>
   <div class="hint" id="k_hint" style="display:none"></div>
 
-  <h2>Diğer maliyet kalemleri (TL/boy)</h2>
+  <h2>Gider payı: tutkal, işçilik, elektrik, genel gider (TL/boy)</h2>
+  <div class="math" id="k_gider"></div>
+  <h2>Elle girilen kalemler (TL/boy)</h2>
   <div class="row" id="k_kalemler"></div>
 
   <h2>Bütün genişlikler (seçili tip ve boy için)</h2>
@@ -101,7 +104,9 @@
   <div class="hint" id="p_hint" style="display:none"></div>
   <div class="note">L pervaz iki parçadan hesaplanır: gövde şeridi ve kenarına yapıştırılan kılçık şeridi. Gövdenin net eni = pervaz genişliği − kılçık levhası kalınlığı (9 cm pervazda 90 − 4 = 86 mm). Kılçık genişliğini 0 yaparsanız kılçıksız düz pervaz hesaplanır.</div>
 
-  <h2>Diğer maliyet kalemleri (TL/boy)</h2>
+  <h2>Gider payı: tutkal, işçilik, elektrik, genel gider (TL/boy)</h2>
+  <div class="math" id="p_gider"></div>
+  <h2>Elle girilen kalemler (TL/boy)</h2>
   <div class="row" id="p_kalemler"></div>
 
   <h2>Bütün genişlikler (seçili kalınlık ve boy için)</h2>
@@ -151,6 +156,80 @@
     <div class="box"><label>Kılçık şerit/levha, sayılan (boş = hesapla)</label><input type="number" step="1" min="0" id="a_kAdet"></div>
   </div>
   <div class="note">Kasa levhası 210×280, pervaz levhası 220×280; lamba payı 5 cm (10'luk kasada lamba 50 mm). Kılçık 4 mm levhadan 4 cm kesilir; 9 mm gövdenin kenarını kapatır, içte 3,1 cm kalır. Formül 4 cm için levhadan 63 kılçık verir, atölyede sayılan değer 60'tır; sayılan değer girildiğinde o kullanılır. Kutuyu boşaltırsanız formül kullanılır.</div>
+  <h2>Giderler: maaş, kira, genel gider</h2>
+  <div class="row">
+    <div class="box"><label>Aylık toplam maaş (TL)</label><input type="number" step="1" min="0" id="g_maas"></div>
+    <div class="box"><label>Aylık toplam SGK (TL)</label><input type="number" step="1" min="0" id="g_sgk"></div>
+    <div class="box"><label>Toplam personel (kişi)</label><input type="number" step="1" min="0" id="g_kisi"></div>
+    <div class="box"><label>Aylık iş günü</label><input type="number" step="1" min="0" id="g_gun"></div>
+    <div class="box"><label>Kişi başı günlük net mesai (saat)</label><input type="number" step="0.5" min="0" id="g_saat"></div>
+  </div>
+  <div class="row">
+    <div class="box"><label>Aylık kira (TL)</label><input type="number" step="1" min="0" id="g_kira"></div>
+    <div class="box"><label>Aylık yemek (TL)</label><input type="number" step="1" min="0" id="g_yemek"></div>
+    <div class="box"><label>Aylık servis ve mazot (TL)</label><input type="number" step="1" min="0" id="g_servis"></div>
+    <div class="box"><label>Genel yönetim dönem toplamı (TL)</label><input type="number" step="1" min="0" id="g_yonetim"></div>
+    <div class="box"><label>Genel yönetim dönemi (ay)</label><input type="number" step="1" min="0" id="g_yonetimAy"></div>
+  </div>
+  <div class="row">
+    <div class="box"><label>Elektrik tarifesi (TL/kWh, KDV dahil)</label><input type="number" step="0.01" min="0" id="g_elektrik"></div>
+  </div>
+  <h3>Günlük üretim planı (genel giderin kasa-pervaza düşen payı buna göre bulunur)</h3>
+  <div class="row">
+    <div class="box"><label>Günlük kasa (boy)</label><input type="number" step="1" min="0" id="g_planKasa"></div>
+    <div class="box"><label>Plandaki kasa ölçüsü (cm)</label><input type="number" step="1" min="0" id="g_planKasaOlcu"></div>
+    <div class="box"><label>Günlük pervaz (boy)</label><input type="number" step="1" min="0" id="g_planPervaz"></div>
+    <div class="box"><label>Plandaki pervaz ölçüsü (cm)</label><input type="number" step="1" min="0" id="g_planPervazOlcu"></div>
+    <div class="box"><label>Günlük PP/PVC sarım (boy)</label><input type="number" step="1" min="0" id="g_planPP"></div>
+  </div>
+  <h3>Makineler</h3>
+  <div class="row">
+    <div class="box"><label>Ebatlama gücü (kW)</label><input type="number" step="0.1" min="0" id="g_kesimGuc"></div>
+    <div class="box"><label>Ebatlama personeli (kişi)</label><input type="number" step="1" min="0" id="g_kesimKisi"></div>
+    <div class="box"><label>Kasa ebatlama hızı (m/dk)</label><input type="number" step="1" min="0" id="g_kesimHiz"></div>
+    <div class="box"><label>Kasa geçiş başı ek süre (sn)</label><input type="number" step="1" min="0" id="g_kesimEk"></div>
+    <div class="box"><label>Kasa kesimde üst üste plaka</label><input type="number" step="1" min="0" id="g_istif"></div>
+    <div class="box"><label>Kasa ek geçiş (1.000 boyda)</label><input type="number" step="1" min="0" id="g_ekGecis"></div>
+  </div>
+  <div class="row">
+    <div class="box"><label>Pervaz gövde kesim süresi (dk)</label><input type="number" step="0.5" min="0" id="g_pkesimDk"></div>
+    <div class="box"><label>… bu sürede kesilen plaka</label><input type="number" step="1" min="0" id="g_pkesimPlaka"></div>
+    <div class="box"><label>Kılçık kesim hızı (plaka/saat)</label><input type="number" step="1" min="0" id="g_kilcikHiz"></div>
+  </div>
+  <div class="row">
+    <div class="box"><label>Pres partisi (boy)</label><input type="number" step="1" min="0" id="g_presParti"></div>
+    <div class="box"><label>Pres çevrimi (dk)</label><input type="number" step="1" min="0" id="g_presDk"></div>
+    <div class="box"><label>Pres personeli (kişi)</label><input type="number" step="1" min="0" id="g_presKisi"></div>
+    <div class="box"><label>Pres gücü (kW)</label><input type="number" step="0.1" min="0" id="g_presGuc"></div>
+  </div>
+  <div class="row">
+    <div class="box"><label>Weinig net hız (boy/saat)</label><input type="number" step="1" min="0" id="g_weinigHiz"></div>
+    <div class="box"><label>Weinig personeli (kişi)</label><input type="number" step="1" min="0" id="g_weinigKisi"></div>
+    <div class="box"><label>Weinig gücü (kW)</label><input type="number" step="0.1" min="0" id="g_weinigGuc"></div>
+  </div>
+  <div class="row">
+    <div class="box"><label>Yapıştırma vardiya üretimi (boy)</label><input type="number" step="1" min="0" id="g_yapGun"></div>
+    <div class="box"><label>Yapıştırma net süresi (saat)</label><input type="number" step="0.5" min="0" id="g_yapSaat"></div>
+    <div class="box"><label>Makine ısınması (saat/gün)</label><input type="number" step="0.5" min="0" id="g_yapIsinma"></div>
+    <div class="box"><label>LME 2500 gücü (kW)</label><input type="number" step="0.1" min="0" id="g_yapGuc"></div>
+    <div class="box"><label>Tutkal kazanı gücü (kW)</label><input type="number" step="0.01" min="0" id="g_kazanGuc"></div>
+    <div class="box"><label>Yapıştırma personeli (kişi)</label><input type="number" step="1" min="0" id="g_yapKisi"></div>
+  </div>
+  <div class="row">
+    <div class="box"><label>PP sarım hızı (boy/saat)</label><input type="number" step="1" min="0" id="g_sarimHiz"></div>
+    <div class="box"><label>PP sarım personeli (kişi)</label><input type="number" step="1" min="0" id="g_sarimKisi"></div>
+  </div>
+  <h3>Tutkal</h3>
+  <div class="row">
+    <div class="box"><label>Kasa pres tutkalı ambalajı (TL)</label><input type="number" step="1" min="0" id="g_kTutkalFiyat"></div>
+    <div class="box"><label>… ambalaj (kg)</label><input type="number" step="1" min="0" id="g_kTutkalKg"></div>
+    <div class="box"><label>14’lük kasada sarfiyat (g/boy, lamba 90 mm)</label><input type="number" step="0.5" min="0" id="g_kTutkalG"></div>
+    <div class="box"><label>Rakol bidonu (TL)</label><input type="number" step="1" min="0" id="g_rakolFiyat"></div>
+    <div class="box"><label>… bidon (kg)</label><input type="number" step="1" min="0" id="g_rakolKg"></div>
+    <div class="box"><label>Pervazda Rakol sarfiyatı (g/boy)</label><input type="number" step="0.5" min="0" id="g_rakolG"></div>
+  </div>
+  <div class="math" id="g_ozet"></div>
+  <div class="note">Kaynak: Karaefe_Pervaz_Birim_Maliyetleri.xlsx › “Genel Gider Payı” ve “Girdi Merkezi” sayfaları (29.11.2026). Yöntem aynıdır: (1) işçi saat ücreti = (maaş + SGK) ÷ (personel × iş günü × mesai); (2) plandaki kasa-pervaz işinin kişi-saati ÷ fabrikanın kişi-saati = kasa-pervazın payı; (3) (kira + yemek + servis + genel yönetim ÷ ay) × pay ÷ kasa-pervaz makine saati = genel gider TL/makine-saati; (4) bir boyun makinelerde geçirdiği saat × bu oran = boy başına genel gider. İşçilik ve elektrik de boyun makinede geçirdiği süreden hesaplanır. Vergi bu dosyada ayrı kalem değildir. Bu dosyada maaş, kira ve tutkal fiyatları boş gelir; kendi değerlerinizi yazın. Üretim plandan azsa boy başına düşen genel gider artar. PP/PVC sarma, paketleme, depolama ve sevk elle girilir.</div>
   <button class="reset" onclick="sifirla()">Bütün değerleri başa döndür</button>
 </section>
 </main>
@@ -170,9 +249,20 @@ var VARSAYILAN = {
   a_pf_12p:0, a_nk_12p:0,
   a_pf_8:0, a_nk_8:0,
   a_pf_k:0, a_nk_k:0,
+  g_maas:0, g_sgk:0, g_kisi:19, g_gun:22, g_saat:9,
+  g_kira:0, g_yemek:0, g_servis:0, g_yonetim:0, g_yonetimAy:11,
+  g_elektrik:5.96,
+  g_planKasa:1000, g_planKasaOlcu:14, g_planPervaz:2500, g_planPervazOlcu:8, g_planPP:3500,
+  g_kesimGuc:3, g_kesimKisi:2, g_kesimHiz:25, g_kesimEk:10, g_istif:6, g_ekGecis:26,
+  g_pkesimDk:25, g_pkesimPlaka:16, g_kilcikHiz:60,
+  g_presParti:66, g_presDk:25, g_presKisi:1, g_presGuc:1.2,
+  g_weinigHiz:125, g_weinigKisi:2, g_weinigGuc:15,
+  g_yapGun:2500, g_yapSaat:8, g_yapIsinma:1, g_yapGuc:11.5, g_kazanGuc:3.65, g_yapKisi:2,
+  g_sarimHiz:250, g_sarimKisi:3,
+  g_kTutkalFiyat:0, g_kTutkalKg:25, g_kTutkalG:25, g_rakolFiyat:0, g_rakolKg:25, g_rakolG:10,
   kalem_k:{}, kalem_p:{}
 };
-var KALEMLER = ["Kesim","İşçilik","Yapıştırma","Tutkal","Pres","Vaynık (profil)","Sarma (PVC/PP)","Paketleme","Depolama","Sevk"];
+var KALEMLER = ["Sarma (PVC/PP)","Paketleme","Depolama","Sevk","Diğer"];   /* tutkal, işçilik, elektrik, genel gider artık hesaplanıyor (giderHesap) */
 var KASA_OLCULER = [10,12,14,16,18,20,22,24,26,28];      /* stok listesi HK0001–HK0020 */
 var PERVAZ_OLCULER = [6,7,8,9,10,11,12];               /* stok listesi HP0001–HP0007 */
 var EPS = 1e-9;   /* 14,35 × 10 = 143,49999… gibi ondalık hatalarında aşağı yuvarlamanın kaymaması için */
@@ -249,6 +339,85 @@ function digerToplam(grup) {
   return t;
 }
 
+/* ===== Gider modeli (Karaefe_Pervaz_Birim_Maliyetleri.xlsx › Genel Gider Payı) =====
+   Saatler makine saatidir. Birim hesap 1.000 boyluk parti üzerinden yapılır (Excel'deki gibi). */
+var PARTI = 1000;
+function bol(a, b) { return b > 0 ? a / b : 0; }
+function tavan(x) { return Math.ceil(x - EPS); }
+/* Kasa ebatlama: üst üste istif kesilir; her istifte şerit sayısı kadar geçiş + 1.000 boyda ek geçiş. */
+function kasaKesimSaat(olcuCm, boyCm, adet) {
+  var K = kasaHesap(olcuCm, boyCm, "22");
+  if (!K.g.adet || !K.bn.adet || adet <= 0) return 0;
+  var ist = Math.max(1, num("g_istif"));
+  var gecis = tavan(tavan(adet / K.g.adet) / ist) * K.g.adet + tavan(tavan(adet / K.bn.adet) / ist) * K.bn.adet + tavan(adet / 1000 * num("g_ekGecis"));
+  var sn = bol(boyCm * 10 * 0.06, num("g_kesimHiz")) + num("g_kesimEk");
+  return gecis * sn / 3600;
+}
+/* Pervaz ebatlama: gövde plakası referans süreyle, kılçık plaka/saat hızıyla. */
+function pervazKesimSaat(olcuCm, boyCm, adet) {
+  var P = pervazHesap(olcuCm, boyCm, "9", num("p_kulak"));
+  if (!P.y.adet || adet <= 0) return 0;
+  var s = tavan(adet / P.y.adet) * bol(num("g_pkesimDk"), num("g_pkesimPlaka")) / 60;
+  if (P.wk > 0 && P.k.adet) s += bol(tavan(adet / P.k.adet), num("g_kilcikHiz"));
+  return s;
+}
+function presSaat(adet)   { return num("g_presParti") > 0 ? tavan(adet / num("g_presParti")) * num("g_presDk") / 60 : 0; }
+function weinigSaat(adet) { return bol(adet, num("g_weinigHiz")); }
+function isinmaBoy() { var pp = num("g_planPervaz"); return pp > 0 ? num("g_yapIsinma") / pp : bol(num("g_yapIsinma"), num("g_yapGun")); }
+function yapBoy()    { return bol(num("g_yapSaat"), num("g_yapGun")) + isinmaBoy(); }
+
+/* Aylık dağıtım: işçi saat ücreti, kasa-pervaz payı, genel gider TL/makine-saati. */
+function giderOrani() {
+  var gun = num("g_gun"), pk = num("g_planKasa"), pp = num("g_planPervaz");
+  var m = {
+    kesim:  gun * (kasaKesimSaat(num("g_planKasaOlcu"), 210, pk) + pervazKesimSaat(num("g_planPervazOlcu"), 220, pp)),
+    yap:    gun * (pp > 0 ? pp * bol(num("g_yapSaat"), num("g_yapGun")) + num("g_yapIsinma") : 0),
+    pres:   gun * presSaat(pk),
+    weinig: gun * weinigSaat(pk),
+    sarim:  gun * bol(num("g_planPP"), num("g_sarimHiz"))
+  };
+  m.isinma = Math.min(m.yap, num("g_yapIsinma") * gun);
+  var kisiSaat = m.kesim * num("g_kesimKisi") + (m.yap - m.isinma) * num("g_yapKisi") + m.pres * num("g_presKisi") + m.weinig * num("g_weinigKisi") + m.sarim * num("g_sarimKisi");
+  var makineSaat = m.kesim + m.yap + m.pres + m.weinig + m.sarim;
+  var fabrika = num("g_kisi") * gun * num("g_saat");
+  var pay = fabrika > 0 ? Math.min(1, kisiSaat / fabrika) : 0;
+  var yonetimAy = bol(num("g_yonetim"), num("g_yonetimAy"));
+  var genelAy = num("g_kira") + num("g_yemek") + num("g_servis") + yonetimAy;
+  return { m:m, kisiSaat:kisiSaat, makineSaat:makineSaat, fabrika:fabrika, pay:pay, yonetimAy:yonetimAy, genelAy:genelAy,
+           iscilik: bol(num("g_maas") + num("g_sgk"), fabrika),
+           oran: bol(genelAy * pay, makineSaat), asim: kisiSaat > fabrika };
+}
+
+/* Bir boyun gider payı. tur = "kasa" | "pervaz". */
+function giderHesap(tur, olcuCm, boyCm, O) {
+  O = O || giderOrani();
+  var e = num("g_elektrik"), r = {saat:{}};
+  if (tur === "kasa") {
+    var K = kasaHesap(olcuCm, boyCm, "22");
+    var ke = kasaKesimSaat(olcuCm, boyCm, PARTI) / PARTI, pr = presSaat(PARTI) / PARTI, we = weinigSaat(PARTI) / PARTI;
+    r.saat = {kesim:ke, pres:pr, weinig:we};
+    r.tutkalG = num("g_kTutkalG") * Math.max(0, K.wb) / 90;
+    r.tutkal = r.tutkalG / 1000 * bol(num("g_kTutkalFiyat"), num("g_kTutkalKg"));
+    r.kisiSaat = ke * num("g_kesimKisi") + pr * num("g_presKisi") + we * num("g_weinigKisi");
+    r.kwh = ke * num("g_kesimGuc") + pr * num("g_presGuc") + we * num("g_weinigGuc");
+    r.makine = ke + pr + we;
+  } else {
+    var ke2 = pervazKesimSaat(olcuCm, boyCm, PARTI) / PARTI, ya = yapBoy(), is = Math.min(ya, isinmaBoy());
+    r.saat = {kesim:ke2, yap:ya, isinma:is};
+    r.tutkalG = num("g_rakolG");
+    r.tutkal = r.tutkalG / 1000 * bol(num("g_rakolFiyat"), num("g_rakolKg"));
+    r.kisiSaat = ke2 * num("g_kesimKisi") + (ya - is) * num("g_yapKisi");
+    r.kwh = ke2 * num("g_kesimGuc") + (ya - is) * num("g_yapGuc") + is * num("g_kazanGuc");
+    r.makine = ke2 + ya;
+  }
+  r.iscilik = r.kisiSaat * O.iscilik;
+  r.elektrik = r.kwh * e;
+  r.genel = r.makine * O.oran;
+  r.toplam = r.tutkal + r.iscilik + r.elektrik + r.genel;
+  return r;
+}
+function dk(saat) { return sy(saat * 60, 3) + " dk"; }
+
 function kasaHesap(olcuCm, boyCm, tip) {
   var govdeKal = tip === "18" ? 18 : 22;
   var fGovde = tip === "18" ? lf("18") : lf("22");
@@ -292,8 +461,19 @@ function ciz() {
 
   /* ---- KASA ---- */
   var ko = num("k_olcu"), kb = num("k_boy"), kt = D.k_tip;
+  var O = giderOrani();
+  el("g_ozet").textContent =
+    "1) İşçi saat ücreti:  (" + tl(num("g_maas")) + " + " + tl(num("g_sgk")) + ") ÷ (" + sy(num("g_kisi")) + " kişi × " + sy(num("g_gun")) + " gün × " + sy(num("g_saat")) + " saat = " + sy(O.fabrika) + " kişi-saat) = " + tl(O.iscilik) + " TL/kişi-saat\n" +
+    "2) Plandaki kasa-pervaz işi (ayda):  ebatlama " + sy(O.m.kesim) + " + yapıştırma " + sy(O.m.yap) + " + pres " + sy(O.m.pres) + " + Weinig " + sy(O.m.weinig) + " + sarım " + sy(O.m.sarim) + " = " + sy(O.makineSaat) + " makine-saat, " + sy(O.kisiSaat) + " kişi-saat\n" +
+    "   Kasa-pervazın payı:  " + sy(O.kisiSaat) + " ÷ " + sy(O.fabrika) + " = %" + sy(O.pay * 100) + "\n" +
+    "3) Genel gider (ayda):  kira " + tl(num("g_kira")) + " + yemek " + tl(num("g_yemek")) + " + servis " + tl(num("g_servis")) + " + yönetim " + tl(num("g_yonetim")) + " ÷ " + sy(num("g_yonetimAy")) + " (" + tl(O.yonetimAy) + ") = " + tl(O.genelAy) + " TL\n" +
+    "   Kasa-pervaza düşen:  " + tl(O.genelAy) + " × %" + sy(O.pay * 100) + " = " + tl(O.genelAy * O.pay) + " TL\n" +
+    "4) Genel gider oranı:  " + tl(O.genelAy * O.pay) + " ÷ " + sy(O.makineSaat) + " makine-saat = " + tl(O.oran) + " TL/makine-saat" +
+    (O.asim ? "\nDikkat: plandaki iş fabrikanın toplam kişi-saatini aşıyor; pay %100 alındı." : "");
+
   var K = kasaHesap(ko, kb, kt);
-  var kd = digerToplam("kalem_k");
+  var KG = giderHesap("kasa", ko, kb, O);
+  var kd = digerToplam("kalem_k") + KG.toplam;
   el("k_kalinlik").textContent = (K.govdeKal + 12) + " (" + K.govdeKal + " + 12)";
   el("k_mdf").textContent = tl(K.mdf);
   el("k_diger").textContent = tl(kd);
@@ -309,7 +489,7 @@ function ciz() {
       (K.bn.adet ? "  (" + K.bn.yan + " şerit × " + K.bn.parca + " parça)" : "") + "\n" +
     "   " + tl(K.f12) + " TL ÷ " + K.bn.adet + " = " + tl(K.mb) + " TL/boy\n" +
     "3) MDF toplam:  " + tl(K.mg) + " + " + tl(K.mb) + " = " + tl(K.mdf) + " TL/boy\n" +
-    "4) Diğer kalemler:  " + tl(kd) + " TL/boy\n" +
+    "4) Diğer kalemler:  gider payı " + tl(KG.toplam) + " + elle girilen " + tl(digerToplam("kalem_k")) + " = " + tl(kd) + " TL/boy\n" +
     "5) TOPLAM MALİYET:  " + tl(K.mdf + kd) + " TL/boy  (içinde nakliye payı " + tl(K.nak) + ")\n" +
     "6) SATIŞ:  (" + tl(K.mdf + kd) + " − " + tl(K.nak) + ") × " + sy(1 + num("a_kar") / 100, 4) + " + " + tl(K.nak) + " = " + tl(satis(K.mdf + kd, K.nak)) + " TL/boy";
   var ku = [];
@@ -318,6 +498,13 @@ function ciz() {
   if (kb <= 0) ku.push("Kasa boyunu yazın.");
   else if (kb * 10 > kasaUzun) ku.push("Kasa boyu (" + sy(kb) + " cm) levhanın en uzun kenarından (" + sy(kasaUzun / 10) + " cm) uzun; levhadan tek parça çıkmaz.");
   uyar("k_uyari", ku);
+  el("k_gider").textContent =
+    "Bir boyun makinede geçirdiği süre:  ebatlama " + dk(KG.saat.kesim) + " + pres " + dk(KG.saat.pres) + " + Weinig " + dk(KG.saat.weinig) + " = " + dk(KG.makine) + "\n" +
+    "a) Tutkal:  lamba " + sy(K.wb) + " mm → " + sy(KG.tutkalG) + " g × " + tl(bol(num("g_kTutkalFiyat"), num("g_kTutkalKg"))) + " TL/kg = " + tl(KG.tutkal) + " TL\n" +
+    "b) İşçilik:  " + sy(KG.kisiSaat * 60, 3) + " kişi-dk × " + tl(O.iscilik) + " TL/kişi-saat = " + tl(KG.iscilik) + " TL\n" +
+    "c) Elektrik:  " + sy(KG.kwh, 4) + " kWh × " + tl(num("g_elektrik")) + " = " + tl(KG.elektrik) + " TL\n" +
+    "d) Genel gider (kira, yemek, servis, yönetim):  " + dk(KG.makine) + " × " + tl(O.oran) + " TL/makine-saat = " + tl(KG.genel) + " TL\n" +
+    "Gider payı toplamı:  " + tl(KG.tutkal) + " + " + tl(KG.iscilik) + " + " + tl(KG.elektrik) + " + " + tl(KG.genel) + " = " + tl(KG.toplam) + " TL/boy";
 
   var ip = toleransIpucu(K.w, function (wmm) { return kasaHesap(wmm / 10, kb, kt).mdf; }), h = el("k_hint");
   if (ip) {
@@ -327,17 +514,18 @@ function ciz() {
       Ky.g.adet + ", bini " + Ky.bn.adet + " boy çıkar; MDF maliyeti " + tl(ip.maliyet) + " TL/boy olur (" + tl(ip.kazanc) + " TL ucuz).";
   } else h.style.display = "none";
 
-  var t = "<tr><th>Kasa (cm)</th><th>Gövde boy/levha</th><th>Bini boy/levha</th><th>MDF (TL/boy)</th><th>Toplam maliyet (TL/boy)</th><th>Satış (TL/boy)</th></tr>";
+  var t = "<tr><th>Kasa (cm)</th><th>Gövde boy/levha</th><th>Bini boy/levha</th><th>MDF (TL/boy)</th><th>Diğer (TL/boy)</th><th>Toplam maliyet (TL/boy)</th><th>Satış (TL/boy)</th></tr>";
   KASA_OLCULER.forEach(function (o) {
-    var r = kasaHesap(o, kb, kt);
-    t += "<tr><td>" + o + "</td><td>" + r.g.adet + "</td><td>" + r.bn.adet + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + kd) + "</td><td>" + tl(satis(r.mdf + kd, r.nak)) + "</td></tr>";
+    var r = kasaHesap(o, kb, kt), rd = digerToplam("kalem_k") + giderHesap("kasa", o, kb, O).toplam;
+    t += "<tr><td>" + o + "</td><td>" + r.g.adet + "</td><td>" + r.bn.adet + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(rd) + "</td><td>" + tl(r.mdf + rd) + "</td><td>" + tl(satis(r.mdf + rd, r.nak)) + "</td></tr>";
   });
   el("k_tablo").innerHTML = t;
 
   /* ---- PERVAZ ---- */
   var po = num("p_olcu"), pb = num("p_boy"), pk = D.p_kal, pku = num("p_kulak");
   var P = pervazHesap(po, pb, pk, pku);
-  var pd = digerToplam("kalem_p");
+  var PG = giderHesap("pervaz", po, pb, O);
+  var pd = digerToplam("kalem_p") + PG.toplam;
   el("p_mdf").textContent = tl(P.mdf);
   el("p_diger").textContent = tl(pd);
   el("p_toplam").textContent = tl(P.mdf + pd);
@@ -353,7 +541,7 @@ function ciz() {
          "   " + tl(P.fK) + " TL ÷ " + P.k.adet + " = " + tl(P.mk) + " TL/boy\n";
   else m += "2) Kılçık yok (düz pervaz)\n";
   m += "3) MDF toplam:  " + tl(P.my) + " + " + tl(P.mk) + " = " + tl(P.mdf) + " TL/boy\n" +
-       "4) Diğer kalemler:  " + tl(pd) + " TL/boy\n" +
+       "4) Diğer kalemler:  gider payı " + tl(PG.toplam) + " + elle girilen " + tl(digerToplam("kalem_p")) + " = " + tl(pd) + " TL/boy\n" +
        "5) TOPLAM MALİYET:  " + tl(P.mdf + pd) + " TL/boy  (içinde nakliye payı " + tl(P.nak) + ")\n" +
        "6) SATIŞ:  (" + tl(P.mdf + pd) + " − " + tl(P.nak) + ") × " + sy(1 + num("a_kar") / 100, 4) + " + " + tl(P.nak) + " = " + tl(satis(P.mdf + pd, P.nak)) + " TL/boy";
   el("p_math").textContent = m;
@@ -363,6 +551,13 @@ function ciz() {
   if (pb <= 0) pu.push("Pervaz boyunu yazın.");
   else if (pb * 10 > pervazUzun) pu.push("Pervaz boyu (" + sy(pb) + " cm) levhanın en uzun kenarından (" + sy(pervazUzun / 10) + " cm) uzun; levhadan tek parça çıkmaz.");
   uyar("p_uyari", pu);
+  el("p_gider").textContent =
+    "Bir boyun makinede geçirdiği süre:  ebatlama " + dk(PG.saat.kesim) + " + yapıştırma " + dk(PG.saat.yap) + " (içinde ısınma payı " + dk(PG.saat.isinma) + ") = " + dk(PG.makine) + "\n" +
+    "a) Tutkal (Rakol):  " + sy(PG.tutkalG) + " g × " + tl(bol(num("g_rakolFiyat"), num("g_rakolKg"))) + " TL/kg = " + tl(PG.tutkal) + " TL\n" +
+    "b) İşçilik (ısınmada personel başka işte):  " + sy(PG.kisiSaat * 60, 3) + " kişi-dk × " + tl(O.iscilik) + " TL/kişi-saat = " + tl(PG.iscilik) + " TL\n" +
+    "c) Elektrik:  " + sy(PG.kwh, 4) + " kWh × " + tl(num("g_elektrik")) + " = " + tl(PG.elektrik) + " TL\n" +
+    "d) Genel gider (kira, yemek, servis, yönetim):  " + dk(PG.makine) + " × " + tl(O.oran) + " TL/makine-saat = " + tl(PG.genel) + " TL\n" +
+    "Gider payı toplamı:  " + tl(PG.tutkal) + " + " + tl(PG.iscilik) + " + " + tl(PG.elektrik) + " + " + tl(PG.genel) + " = " + tl(PG.toplam) + " TL/boy";
 
   var ip2 = toleransIpucu(P.w, function (wmm) { return pervazHesap(wmm / 10, pb, pk, pku).mdf; }), h2 = el("p_hint");
   if (ip2) {
@@ -372,10 +567,10 @@ function ciz() {
       Py.y.adet + " boy çıkar; MDF maliyeti " + tl(ip2.maliyet) + " TL/boy olur (" + tl(ip2.kazanc) + " TL ucuz).";
   } else h2.style.display = "none";
 
-  var t2 = "<tr><th>Pervaz (cm)</th><th>Gövde boy/levha</th><th>Kılçık boy/levha</th><th>MDF (TL/boy)</th><th>Toplam maliyet (TL/boy)</th><th>Satış (TL/boy)</th></tr>";
+  var t2 = "<tr><th>Pervaz (cm)</th><th>Gövde boy/levha</th><th>Kılçık boy/levha</th><th>MDF (TL/boy)</th><th>Diğer (TL/boy)</th><th>Toplam maliyet (TL/boy)</th><th>Satış (TL/boy)</th></tr>";
   PERVAZ_OLCULER.forEach(function (o) {
-    var r = pervazHesap(o, pb, pk, pku);
-    t2 += "<tr><td>" + o + "</td><td>" + r.y.adet + "</td><td>" + (pku > 0 ? r.k.adet : "—") + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + pd) + "</td><td>" + tl(satis(r.mdf + pd, r.nak)) + "</td></tr>";
+    var r = pervazHesap(o, pb, pk, pku), rd = digerToplam("kalem_p") + giderHesap("pervaz", o, pb, O).toplam;
+    t2 += "<tr><td>" + o + "</td><td>" + r.y.adet + "</td><td>" + (pku > 0 ? r.k.adet : "—") + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(rd) + "</td><td>" + tl(r.mdf + rd) + "</td><td>" + tl(satis(r.mdf + rd, r.nak)) + "</td></tr>";
   });
   el("p_tablo").innerHTML = t2;
 }

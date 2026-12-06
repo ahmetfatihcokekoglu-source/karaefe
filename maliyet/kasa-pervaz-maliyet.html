@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasa ve Pervaz MDF Maliyet Hesabı</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --mute:#667085; --line:#e2ded5; --acc:#8a5a2b; --in:#fff8d6; --ok:#1a7f4b; --warn:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:15px; }
+  header { background:var(--acc); color:#fff; padding:14px 20px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  .tabs { display:flex; gap:6px; padding:12px 20px 0; }
+  .tabs button { border:1px solid var(--line); border-bottom:none; background:#ebe6db; padding:10px 22px; font-size:15px; cursor:pointer; border-radius:8px 8px 0 0; }
+  .tabs button.on { background:var(--card); font-weight:700; color:var(--acc); }
+  main { padding:0 20px 30px; }
+  .panel { display:none; background:var(--card); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:18px; }
+  .panel.on { display:block; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+  .box { flex:1 1 170px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fcfbf8; }
+  .box label { display:block; font-size:12px; color:var(--mute); margin-bottom:4px; }
+  .box input, .box select { width:100%; padding:7px 8px; font-size:16px; border:1px solid #cfc9bb; border-radius:6px; background:var(--in); }
+  .box .val { font-size:20px; font-weight:700; }
+  .box.res { background:#f1f8f3; border-color:#bfe0cb; }
+  .box.res .val { color:var(--ok); font-size:24px; }
+  h2 { font-size:15px; margin:18px 0 8px; color:var(--acc); text-transform:uppercase; letter-spacing:.04em; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:6px 9px; text-align:right; }
+  th { background:#f1ede4; }
+  td:first-child, th:first-child { text-align:left; }
+  .math { background:#faf8f3; border:1px dashed #cfc9bb; border-radius:8px; padding:10px 14px; line-height:1.7; font-family:Consolas, monospace; font-size:13.5px; white-space:pre-wrap; }
+  .hint { margin-top:8px; padding:8px 12px; border-radius:6px; background:#fff3cd; font-size:13.5px; }
+  .uyari { margin-top:8px; padding:8px 12px; border-radius:6px; background:#fde8e6; color:var(--warn); font-size:13.5px; }
+  .note { font-size:12.5px; color:var(--mute); margin-top:6px; }
+  button.reset { margin-top:16px; padding:8px 14px; border:1px solid #cfc9bb; background:#fff; border-radius:6px; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kasa ve Pervaz MDF Maliyet Hesabı</h1>
+  <p>Sarı kutucuklar değiştirilebilir. Hesap anında güncellenir, internet gerekmez.</p>
+</header>
+
+<div class="tabs">
+  <button id="tabKasa" class="on" onclick="sekme('kasa')">Kasa</button>
+  <button id="tabPervaz" onclick="sekme('pervaz')">Pervaz</button>
+  <button id="tabAyar" onclick="sekme('ayar')">Levha ve Fiyatlar</button>
+</div>
+
+<main>
+<!-- ================= KASA ================= -->
+<section id="kasa" class="panel on">
+  <div class="row">
+    <div class="box"><label>Kasa ölçüsü (cm)</label><input type="number" step="0.01" min="0" id="k_olcu"></div>
+    <div class="box"><label>Kasa boyu (cm)</label><input type="number" step="1" min="0" id="k_boy"></div>
+    <div class="box"><label>Kasa tipi</label>
+      <select id="k_tip"><option value="22">22 + 12 mm</option><option value="18">18 + 12 mm</option></select></div>
+    <div class="box"><label>Kasa kalınlığı (mm)</label><div class="val" id="k_kalinlik"></div></div>
+  </div>
+  <div class="row">
+    <div class="box res"><label>MDF maliyeti (TL/boy)</label><div class="val" id="k_mdf"></div></div>
+    <div class="box res"><label>Diğer kalemler (TL/boy)</label><div class="val" id="k_diger"></div></div>
+    <div class="box res"><label>TOPLAM MALİYET (TL/boy)</label><div class="val" id="k_toplam"></div></div>
+  </div>
+
+  <h2>Matematik hesabı</h2>
+  <div class="math" id="k_math"></div>
+  <div class="uyari" id="k_uyari" style="display:none"></div>
+  <div class="hint" id="k_hint" style="display:none"></div>
+
+  <h2>Diğer maliyet kalemleri (TL/boy)</h2>
+  <div class="row" id="k_kalemler"></div>
+
+  <h2>Bütün genişlikler (seçili tip ve boy için)</h2>
+  <table id="k_tablo"></table>
+</section>
+
+<!-- ================= PERVAZ ================= -->
+<section id="pervaz" class="panel">
+  <div class="row">
+    <div class="box"><label>Pervaz genişliği (cm)</label><input type="number" step="0.01" min="0" id="p_olcu"></div>
+    <div class="box"><label>Pervaz boyu (cm)</label><input type="number" step="1" min="0" id="p_boy"></div>
+    <div class="box"><label>Pervaz kalınlığı (mm)</label>
+      <select id="p_kal"><option value="9">9 mm</option><option value="12">12 mm</option></select></div>
+    <div class="box"><label>Kulak (geçme) genişliği (cm)</label><input type="number" step="0.01" min="0" id="p_kulak"></div>
+  </div>
+  <div class="row">
+    <div class="box res"><label>MDF maliyeti (TL/boy)</label><div class="val" id="p_mdf"></div></div>
+    <div class="box res"><label>Diğer kalemler (TL/boy)</label><div class="val" id="p_diger"></div></div>
+    <div class="box res"><label>TOPLAM MALİYET (TL/boy)</label><div class="val" id="p_toplam"></div></div>
+  </div>
+
+  <h2>Matematik hesabı</h2>
+  <div class="math" id="p_math"></div>
+  <div class="uyari" id="p_uyari" style="display:none"></div>
+  <div class="hint" id="p_hint" style="display:none"></div>
+  <div class="note">Geçmeli (kulaklı) pervaz iki parçadan hesaplanır: görünen yüz şeridi ve arkasına yapıştırılan kulak şeridi. Kulak genişliğini 0 yaparsanız düz pervaz hesaplanır.</div>
+
+  <h2>Diğer maliyet kalemleri (TL/boy)</h2>
+  <div class="row" id="p_kalemler"></div>
+
+  <h2>Bütün genişlikler (seçili kalınlık ve boy için)</h2>
+  <table id="p_tablo"></table>
+</section>
+
+<!-- ================= AYAR ================= -->
+<section id="ayar" class="panel">
+  <h2>Levha</h2>
+  <div class="row">
+    <div class="box"><label>Levha eni (mm)</label><input type="number" min="0" id="a_en"></div>
+    <div class="box"><label>Levha boyu (mm)</label><input type="number" min="0" id="a_boy"></div>
+    <div class="box"><label>Testere payı (mm)</label><input type="number" step="0.5" min="0" id="a_kerf"></div>
+    <div class="box"><label>Tolerans (mm)</label><input type="number" step="0.5" min="0" id="a_tol"></div>
+  </div>
+  <div class="note">Testere payı her kesimde kaybolan genişliktir; hem eni boyunca şerit ayırırken hem de levhanın boyundan birden fazla parça çıkarken hesaba katılır. Testere payını 0 yazarsanız levhadan çıkan şerit sayısı teorik (kayıpsız) değer olur.</div>
+  <h2>Kasa</h2>
+  <div class="row">
+    <div class="box"><label>Lamba payı (cm)</label><input type="number" step="0.05" min="0" id="a_lamba"></div>
+    <div class="box"><label>22 mm levha fiyatı (TL)</label><input type="number" min="0" id="a_f22"></div>
+    <div class="box"><label>18 mm levha fiyatı (TL) – tahmini</label><input type="number" min="0" id="a_f18"></div>
+    <div class="box"><label>12 mm levha fiyatı (TL)</label><input type="number" min="0" id="a_f12"></div>
+  </div>
+  <h2>Pervaz</h2>
+  <div class="row">
+    <div class="box"><label>9 mm levha fiyatı (TL) – tahmini</label><input type="number" min="0" id="a_f9"></div>
+    <div class="box"><label>Kulak levhası kalınlığı (mm)</label><input type="number" min="0" id="a_kulakKal"></div>
+    <div class="box"><label>Kulak levhası fiyatı (TL) – tahmini</label><input type="number" min="0" id="a_fKulak"></div>
+  </div>
+  <div class="note">"Tahmini" yazan fiyatlar 12 mm ve 22 mm fiyatlarınızdan kalınlık oranıyla türetildi (18 = 3850 × 18/22, 9 = 1900 × 9/12, 8 = 1900 × 8/12). Gerçek alış fiyatlarını yazın. 12 mm pervazda 12 mm levha fiyatı kullanılır.</div>
+  <button class="reset" onclick="sifirla()">Bütün değerleri başa döndür</button>
+</section>
+</main>
+
+<script>
+var VARSAYILAN = {
+  k_olcu:14, k_boy:210, k_tip:"22",
+  p_olcu:8, p_boy:210, p_kal:"9", p_kulak:3,
+  a_en:2800, a_boy:2100, a_kerf:5, a_tol:4, a_lamba:4.5,
+  a_f22:3850, a_f18:3150, a_f12:1900, a_f9:1425, a_kulakKal:8, a_fKulak:1267,
+  kalem_k:{}, kalem_p:{}
+};
+var KALEMLER = ["Kesim","İşçilik","Yapıştırma","Tutkal","Pres","Vaynık (profil)","Sarma (PVC/PP)","Paketleme","Depolama","Sevk"];
+var KASA_OLCULER = [10,12,14,15,16];
+var PERVAZ_OLCULER = [6,7,8,9,10];
+var EPS = 1e-9;   /* 14,35 × 10 = 143,49999… gibi ondalık hatalarında aşağı yuvarlamanın kaymaması için */
+var D = {};
+
+function yukle() {
+  D = JSON.parse(JSON.stringify(VARSAYILAN));
+  try {
+    var s = localStorage.getItem("kasaPervazMaliyet");
+    if (s) { var o = JSON.parse(s); for (var k in o) if (VARSAYILAN.hasOwnProperty(k)) D[k] = o[k]; }
+  } catch (e) {}
+}
+function kaydet() { try { localStorage.setItem("kasaPervazMaliyet", JSON.stringify(D)); } catch (e) {} }
+
+function tl(x) { return isFinite(x) ? x.toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) : "—"; }
+function sy(x, n) { return isFinite(x) ? x.toLocaleString("tr-TR", {maximumFractionDigits:(n==null?2:n)}) : "—"; }
+function num(id) { var v = parseFloat(D[id]); return (isNaN(v) || v < 0) ? 0 : v; }
+function sigar(uzunluk, parca, kerf) { return Math.floor((uzunluk + kerf) / (parca + kerf) + EPS); }
+
+/* Bir levhadan, eni w (mm) ve boyu b (mm) olan kaç şerit çıkar?
+   n parça yan yana: n·parça + (n−1)·testere ≤ kenar  →  n = ⌊(kenar + testere) / (parça + testere)⌋
+   Bu kural hem şerit eninde hem şerit boyunda uygulanır. İki yön denenir, fazla olan seçilir. */
+function levhaAdet(w, b) {
+  var en = num("a_en"), boy = num("a_boy"), kerf = num("a_kerf");
+  if (w <= 0 || b <= 0) return {adet:0, yan:0, parca:0, kenar:en};
+  var a = sigar(en, w, kerf), ap = sigar(boy, b, kerf);   /* şeritler levha boyu yönünde */
+  var c = sigar(boy, w, kerf), cp = sigar(en, b, kerf);   /* şeritler levha eni yönünde */
+  if (a * ap >= c * cp) return {adet:a*ap, yan:a, parca:ap, kenar:en};
+  return {adet:c*cp, yan:c, parca:cp, kenar:boy};
+}
+
+/* Tolerans içinde küçültünce maliyet düşüyor mu?
+   maliyetFn(genişlik mm) → TL/boy. Genişlik 0,1 mm adımlarla tolerans kadar küçültülür;
+   en ucuz sonucu veren en küçük küçültme seçilir. Kasa için gövde ve bini birlikte daralır. */
+function toleransIpucu(w, maliyetFn) {
+  var tol = num("a_tol");
+  var simdi = maliyetFn(w);
+  if (!isFinite(simdi) || tol <= 0) return null;
+  var w10 = Math.round(w * 10), adim = Math.floor(tol * 10 + EPS);
+  var enIyi = null;
+  for (var i = 1; i <= adim; i++) {
+    var yw = (w10 - i) / 10;
+    if (yw <= 0) break;
+    var m = maliyetFn(yw);
+    if (isFinite(m) && m < simdi - 0.005 && (!enIyi || m < enIyi.maliyet - 0.005)) enIyi = {w:yw, maliyet:m};
+  }
+  if (!enIyi) return null;
+  return {olcu: enIyi.w / 10, fark: w - enIyi.w, maliyet: enIyi.maliyet, kazanc: simdi - enIyi.maliyet};
+}
+
+function digerToplam(grup) {
+  var t = 0, o = D[grup] || {};
+  for (var i = 0; i < KALEMLER.length; i++) t += parseFloat(o[KALEMLER[i]]) || 0;
+  return t;
+}
+
+function kasaHesap(olcuCm, boyCm, tip) {
+  var govdeKal = tip === "18" ? 18 : 22;
+  var fGovde = tip === "18" ? num("a_f18") : num("a_f22");
+  var f12 = num("a_f12");
+  var w = olcuCm * 10, b = boyCm * 10;
+  var wb = (olcuCm - num("a_lamba")) * 10;
+  var g = levhaAdet(w, b), bn = levhaAdet(wb, b);
+  var mg = g.adet ? fGovde / g.adet : NaN;
+  var mb = bn.adet ? f12 / bn.adet : NaN;
+  return {govdeKal:govdeKal, fGovde:fGovde, f12:f12, w:w, wb:wb, g:g, bn:bn, mg:mg, mb:mb, mdf:mg+mb};
+}
+
+function pervazHesap(olcuCm, boyCm, kal, kulakCm) {
+  var fYuz = kal === "12" ? num("a_f12") : num("a_f9");
+  var fK = num("a_fKulak");
+  var w = olcuCm * 10, b = boyCm * 10, wk = kulakCm * 10;
+  var y = levhaAdet(w, b);
+  var my = y.adet ? fYuz / y.adet : NaN;
+  var k = wk > 0 ? levhaAdet(wk, b) : {adet:0};
+  var mk = wk > 0 ? (k.adet ? fK / k.adet : NaN) : 0;
+  return {fYuz:fYuz, fK:fK, w:w, wk:wk, y:y, k:k, my:my, mk:mk, mdf:my+mk};
+}
+
+function uyar(id, liste) {
+  var u = el(id);
+  if (liste.length) { u.style.display = "block"; u.textContent = "Dikkat: " + liste.join(" "); }
+  else u.style.display = "none";
+}
+
+function ciz() {
+  var en = num("a_en"), lboy = num("a_boy");
+  var levhaUzun = Math.max(en, lboy);
+
+  /* ---- KASA ---- */
+  var ko = num("k_olcu"), kb = num("k_boy"), kt = D.k_tip;
+  var K = kasaHesap(ko, kb, kt);
+  var kd = digerToplam("kalem_k");
+  el("k_kalinlik").textContent = (K.govdeKal + 12) + " (" + K.govdeKal + " + 12)";
+  el("k_mdf").textContent = tl(K.mdf);
+  el("k_diger").textContent = tl(kd);
+  el("k_toplam").textContent = tl(K.mdf + kd);
+  el("k_math").textContent =
+    "1) Gövde (" + K.govdeKal + " mm):  şerit eni " + sy(ko) + " cm  →  levhadan " + K.g.adet + " boy" +
+      (K.g.adet ? "  (" + K.g.yan + " şerit × " + K.g.parca + " parça)" : "") + "\n" +
+    "   " + tl(K.fGovde) + " TL ÷ " + K.g.adet + " = " + tl(K.mg) + " TL/boy\n" +
+    "2) Bini (12 mm):  şerit eni " + sy(ko) + " − " + sy(num("a_lamba")) + " = " + sy(K.wb/10) + " cm  →  levhadan " + K.bn.adet + " boy" +
+      (K.bn.adet ? "  (" + K.bn.yan + " şerit × " + K.bn.parca + " parça)" : "") + "\n" +
+    "   " + tl(K.f12) + " TL ÷ " + K.bn.adet + " = " + tl(K.mb) + " TL/boy\n" +
+    "3) MDF toplam:  " + tl(K.mg) + " + " + tl(K.mb) + " = " + tl(K.mdf) + " TL/boy\n" +
+    "4) Diğer kalemler:  " + tl(kd) + " TL/boy\n" +
+    "5) TOPLAM:  " + tl(K.mdf + kd) + " TL/boy";
+  var ku = [];
+  if (ko <= 0) ku.push("Kasa ölçüsünü yazın.");
+  else if (K.wb <= 0) ku.push("Lamba payı (" + sy(num("a_lamba")) + " cm) kasa ölçüsünden büyük ya da eşit; bini genişliği sıfır çıkıyor.");
+  if (kb <= 0) ku.push("Kasa boyunu yazın.");
+  else if (kb * 10 > levhaUzun) ku.push("Kasa boyu (" + sy(kb) + " cm) levhanın en uzun kenarından (" + sy(levhaUzun / 10) + " cm) uzun; levhadan tek parça çıkmaz.");
+  uyar("k_uyari", ku);
+
+  var ip = toleransIpucu(K.w, function (wmm) { return kasaHesap(wmm / 10, kb, kt).mdf; }), h = el("k_hint");
+  if (ip) {
+    var Ky = kasaHesap(ip.olcu, kb, kt);
+    h.style.display = "block";
+    h.textContent = "Tolerans fırsatı: kasayı " + sy(ip.olcu) + " cm keserseniz (" + sy(ip.fark, 1) + " mm küçültme; bini " + sy(Ky.wb / 10) + " cm olur) levhadan gövde " +
+      Ky.g.adet + ", bini " + Ky.bn.adet + " boy çıkar; MDF maliyeti " + tl(ip.maliyet) + " TL/boy olur (" + tl(ip.kazanc) + " TL ucuz).";
+  } else h.style.display = "none";
+
+  var t = "<tr><th>Kasa (cm)</th><th>Gövde boy/levha</th><th>Bini boy/levha</th><th>MDF (TL/boy)</th><th>Toplam (TL/boy)</th></tr>";
+  KASA_OLCULER.forEach(function (o) {
+    var r = kasaHesap(o, kb, kt);
+    t += "<tr><td>" + o + "</td><td>" + r.g.adet + "</td><td>" + r.bn.adet + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + kd) + "</td></tr>";
+  });
+  el("k_tablo").innerHTML = t;
+
+  /* ---- PERVAZ ---- */
+  var po = num("p_olcu"), pb = num("p_boy"), pk = D.p_kal, pku = num("p_kulak");
+  var P = pervazHesap(po, pb, pk, pku);
+  var pd = digerToplam("kalem_p");
+  el("p_mdf").textContent = tl(P.mdf);
+  el("p_diger").textContent = tl(pd);
+  el("p_toplam").textContent = tl(P.mdf + pd);
+  var m = "1) Yüz (" + pk + " mm):  şerit eni " + sy(po) + " cm  →  levhadan " + P.y.adet + " boy" +
+            (P.y.adet ? "  (" + P.y.yan + " şerit × " + P.y.parca + " parça)" : "") + "\n" +
+          "   " + tl(P.fYuz) + " TL ÷ " + P.y.adet + " = " + tl(P.my) + " TL/boy\n";
+  if (pku > 0)
+    m += "2) Kulak (" + sy(num("a_kulakKal")) + " mm):  şerit eni " + sy(pku) + " cm  →  levhadan " + P.k.adet + " boy" +
+           (P.k.adet ? "  (" + P.k.yan + " şerit × " + P.k.parca + " parça)" : "") + "\n" +
+         "   " + tl(P.fK) + " TL ÷ " + P.k.adet + " = " + tl(P.mk) + " TL/boy\n";
+  else m += "2) Kulak yok (düz pervaz)\n";
+  m += "3) MDF toplam:  " + tl(P.my) + " + " + tl(P.mk) + " = " + tl(P.mdf) + " TL/boy\n" +
+       "4) Diğer kalemler:  " + tl(pd) + " TL/boy\n" +
+       "5) TOPLAM:  " + tl(P.mdf + pd) + " TL/boy";
+  el("p_math").textContent = m;
+  var pu = [];
+  if (po <= 0) pu.push("Pervaz genişliğini yazın.");
+  if (pku > 0 && po > 0 && pku >= po) pu.push("Kulak genişliği (" + sy(pku) + " cm) pervaz genişliğinden (" + sy(po) + " cm) küçük olmalı.");
+  if (pb <= 0) pu.push("Pervaz boyunu yazın.");
+  else if (pb * 10 > levhaUzun) pu.push("Pervaz boyu (" + sy(pb) + " cm) levhanın en uzun kenarından (" + sy(levhaUzun / 10) + " cm) uzun; levhadan tek parça çıkmaz.");
+  uyar("p_uyari", pu);
+
+  var ip2 = toleransIpucu(P.w, function (wmm) { return pervazHesap(wmm / 10, pb, pk, pku).mdf; }), h2 = el("p_hint");
+  if (ip2) {
+    var Py = pervazHesap(ip2.olcu, pb, pk, pku);
+    h2.style.display = "block";
+    h2.textContent = "Tolerans fırsatı: yüzü " + sy(ip2.olcu) + " cm keserseniz (" + sy(ip2.fark, 1) + " mm küçültme) levhadan " +
+      Py.y.adet + " boy çıkar; MDF maliyeti " + tl(ip2.maliyet) + " TL/boy olur (" + tl(ip2.kazanc) + " TL ucuz).";
+  } else h2.style.display = "none";
+
+  var t2 = "<tr><th>Pervaz (cm)</th><th>Yüz boy/levha</th><th>Kulak boy/levha</th><th>MDF (TL/boy)</th><th>Toplam (TL/boy)</th></tr>";
+  PERVAZ_OLCULER.forEach(function (o) {
+    var r = pervazHesap(o, pb, pk, pku);
+    t2 += "<tr><td>" + o + "</td><td>" + r.y.adet + "</td><td>" + (pku > 0 ? r.k.adet : "—") + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + pd) + "</td></tr>";
+  });
+  el("p_tablo").innerHTML = t2;
+}
+
+function el(id) { return document.getElementById(id); }
+
+function sekme(ad) {
+  ["kasa","pervaz","ayar"].forEach(function (s) {
+    el(s).className = "panel" + (s === ad ? " on" : "");
+    el("tab" + s.charAt(0).toUpperCase() + s.slice(1)).className = s === ad ? "on" : "";
+  });
+}
+
+function kalemKutulari(hedef, grup) {
+  var h = "";
+  KALEMLER.forEach(function (k, i) {
+    h += '<div class="box"><label>' + k + '</label><input type="number" step="0.01" min="0" data-grup="' + grup + '" data-kalem="' + i + '"></div>';
+  });
+  el(hedef).innerHTML = h;
+}
+
+function doldur() {
+  var alanlar = document.querySelectorAll("input[id], select[id]");
+  for (var i = 0; i < alanlar.length; i++) if (D[alanlar[i].id] != null) alanlar[i].value = D[alanlar[i].id];
+  var kal = document.querySelectorAll("input[data-grup]");
+  for (var j = 0; j < kal.length; j++) {
+    var g = kal[j].getAttribute("data-grup"), k = KALEMLER[+kal[j].getAttribute("data-kalem")];
+    kal[j].value = (D[g] && D[g][k] != null) ? D[g][k] : 0;
+  }
+}
+
+function sifirla() {
+  if (!confirm("Bütün değerler başlangıç haline dönecek. Emin misiniz?")) return;
+  D = JSON.parse(JSON.stringify(VARSAYILAN));
+  kaydet(); doldur(); ciz();
+}
+
+function degisti(e) {
+  var t = e.target;
+  if (t.id && VARSAYILAN.hasOwnProperty(t.id)) D[t.id] = t.value;
+  else if (t.getAttribute && t.getAttribute("data-grup")) {
+    var g = t.getAttribute("data-grup");
+    if (!D[g]) D[g] = {};
+    D[g][KALEMLER[+t.getAttribute("data-kalem")]] = t.value;
+  } else return;
+  kaydet(); ciz();
+}
+document.addEventListener("input", degisti);
+document.addEventListener("change", degisti);   /* bazı tarayıcılarda açılır liste yalnız "change" gönderir */
+
+yukle();
+kalemKutulari("k_kalemler", "kalem_k");
+kalemKutulari("p_kalemler", "kalem_p");
+doldur();
+ciz();
+</script>
+</body>
+</html>

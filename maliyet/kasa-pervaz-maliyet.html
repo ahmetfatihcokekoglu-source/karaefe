@@ -135,8 +135,9 @@
   <div class="row">
     <div class="box"><label>Kılçık levhası kalınlığı (mm)</label><input type="number" min="0" id="a_kulakKal"></div>
     <div class="box"><label>Kılçık levhası fiyatı (TL)</label><input type="number" min="0" id="a_fKulak"></div>
+    <div class="box"><label>Kılçık şerit/levha, sayılan (boş = hesapla)</label><input type="number" step="1" min="0" id="a_kAdet"></div>
   </div>
-  <div class="note">Varsayılanlar 29.11.2026 maliyet tablosundan (003, 004, 007): 22 mm 3.850, 12 mm kasa lambası 1.900, 9 mm 1.600, 12 mm pervaz 2.100, 8 mm 1.450, 4 mm kılçık 900 TL; kasa levhası 210×280, pervaz levhası 220×280; lamba payı 5 cm (10'luk kasada lamba 50 mm). 18 mm fiyatı kayıtlarda yok, 22 mm'den kalınlık oranıyla tahmin edildi (3.850 × 18/22). Kılçık genişliği kayıtlarda yok; 4,2 cm, sayılan "4 mm levhadan 60 kılçık" değerini verir. Gerçek ölçüyü yazın.</div>
+  <div class="note">Varsayılanlar 29.11.2026 maliyet tablosundan (003, 004, 007): 22 mm 3.850, 12 mm kasa lambası 1.900, 9 mm 1.600, 12 mm pervaz 2.100, 8 mm 1.450, 4 mm kılçık 900 TL; kasa levhası 210×280, pervaz levhası 220×280; lamba payı 5 cm (10'luk kasada lamba 50 mm). 18 mm fiyatı kayıtlarda yok, 22 mm'den kalınlık oranıyla tahmin edildi (3.850 × 18/22). Kılçık 4 mm levhadan 4 cm kesilir; 9 mm gövdenin kenarını kapatır, içte 3,1 cm kalır. Formül 4 cm için levhadan 63 kılçık verir, atölyede sayılan değer 60'tır; sayılan değer girildiğinde o kullanılır. Kutuyu boşaltırsanız formül kullanılır.</div>
   <button class="reset" onclick="sifirla()">Bütün değerleri başa döndür</button>
 </section>
 </main>
@@ -144,11 +145,11 @@
 <script>
 var VARSAYILAN = {
   k_olcu:14, k_boy:210, k_tip:"22",
-  p_olcu:9, p_boy:220, p_kal:"9", p_kulak:4.2,
+  p_olcu:9, p_boy:220, p_kal:"9", p_kulak:4,
   a_kerf:5, a_ktol:1, a_tol:4,
   a_en:2800, a_boy:2100, a_lamba:5,
   a_f22:3850, a_f18:3150, a_f12:1900,
-  a_pen:2800, a_pboy:2200, a_f9:1600, a_f12p:2100, a_f8:1450, a_kulakKal:4, a_fKulak:900,
+  a_pen:2800, a_pboy:2200, a_f9:1600, a_f12p:2100, a_f8:1450, a_kulakKal:4, a_fKulak:900, a_kAdet:60,
   kalem_k:{}, kalem_p:{}
 };
 var KALEMLER = ["Kesim","İşçilik","Yapıştırma","Tutkal","Pres","Vaynık (profil)","Sarma (PVC/PP)","Paketleme","Depolama","Sevk"];
@@ -238,6 +239,8 @@ function pervazHesap(olcuCm, boyCm, kal, kulakCm) {
   var y = levhaAdet(wg, b, lv);
   var my = y.adet ? fYuz / y.adet : NaN;
   var k = wk > 0 ? levhaAdet(wk, b, lv) : {adet:0};
+  var sayilan = Math.floor(num("a_kAdet"));
+  if (wk > 0 && sayilan > 0) { k.hesap = k.adet; k.adet = sayilan; k.sayilan = true; }
   var mk = wk > 0 ? (k.adet ? fK / k.adet : NaN) : 0;
   return {fYuz:fYuz, fK:fK, w:w, wg:wg, wk:wk, y:y, k:k, my:my, mk:mk, mdf:my+mk};
 }
@@ -306,7 +309,7 @@ function ciz() {
           "   " + tl(P.fYuz) + " TL ÷ " + P.y.adet + " = " + tl(P.my) + " TL/boy\n";
   if (pku > 0)
     m += "2) Kılçık (" + sy(num("a_kulakKal")) + " mm):  şerit eni " + sy(pku) + " cm  →  levhadan " + P.k.adet + " boy" +
-           (P.k.adet ? "  (" + P.k.yan + " şerit × " + P.k.parca + " parça)" : "") + "\n" +
+           (P.k.sayilan ? "  (atölyede sayılan; formül " + P.k.hesap + " verir)" : P.k.adet ? "  (" + P.k.yan + " şerit × " + P.k.parca + " parça)" : "") + "\n" +
          "   " + tl(P.fK) + " TL ÷ " + P.k.adet + " = " + tl(P.mk) + " TL/boy\n";
   else m += "2) Kılçık yok (düz pervaz)\n";
   m += "3) MDF toplam:  " + tl(P.my) + " + " + tl(P.mk) + " = " + tl(P.mdf) + " TL/boy\n" +

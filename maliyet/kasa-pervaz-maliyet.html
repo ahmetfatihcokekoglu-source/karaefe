@@ -137,7 +137,7 @@
     <div class="box"><label>Kılçık levhası fiyatı (TL)</label><input type="number" min="0" id="a_fKulak"></div>
     <div class="box"><label>Kılçık şerit/levha, sayılan (boş = hesapla)</label><input type="number" step="1" min="0" id="a_kAdet"></div>
   </div>
-  <div class="note">Varsayılanlar 29.11.2026 maliyet tablosundan (003, 004, 007): 22 mm 3.850, 12 mm kasa lambası 1.900, 9 mm 1.600, 12 mm pervaz 2.100, 8 mm 1.450, 4 mm kılçık 900 TL; kasa levhası 210×280, pervaz levhası 220×280; lamba payı 5 cm (10'luk kasada lamba 50 mm). 18 mm fiyatı kayıtlarda yok, 22 mm'den kalınlık oranıyla tahmin edildi (3.850 × 18/22). Kılçık 4 mm levhadan 4 cm kesilir; 9 mm gövdenin kenarını kapatır, içte 3,1 cm kalır. Formül 4 cm için levhadan 63 kılçık verir, atölyede sayılan değer 60'tır; sayılan değer girildiğinde o kullanılır. Kutuyu boşaltırsanız formül kullanılır.</div>
+  <div class="note">Levha fiyatları bu dosyada boş gelir; alış fiyatlarınızı yazın, tarayıcı hatırlar. Kasa levhası 210×280, pervaz levhası 220×280; lamba payı 5 cm (10'luk kasada lamba 50 mm). Kılçık 4 mm levhadan 4 cm kesilir; 9 mm gövdenin kenarını kapatır, içte 3,1 cm kalır. Formül 4 cm için levhadan 63 kılçık verir, atölyede sayılan değer 60'tır; sayılan değer girildiğinde o kullanılır.</div>
   <button class="reset" onclick="sifirla()">Bütün değerleri başa döndür</button>
 </section>
 </main>
@@ -148,8 +148,8 @@ var VARSAYILAN = {
   p_olcu:9, p_boy:220, p_kal:"9", p_kulak:4,
   a_kerf:5, a_ktol:1, a_tol:4,
   a_en:2800, a_boy:2100, a_lamba:5,
-  a_f22:3850, a_f18:3150, a_f12:1900,
-  a_pen:2800, a_pboy:2200, a_f9:1600, a_f12p:2100, a_f8:1450, a_kulakKal:4, a_fKulak:900, a_kAdet:60,
+  a_f22:0, a_f18:0, a_f12:0,
+  a_pen:2800, a_pboy:2200, a_f9:0, a_f12p:0, a_f8:0, a_kulakKal:4, a_fKulak:0, a_kAdet:60,
   kalem_k:{}, kalem_p:{}
 };
 var KALEMLER = ["Kesim","İşçilik","Yapıştırma","Tutkal","Pres","Vaynık (profil)","Sarma (PVC/PP)","Paketleme","Depolama","Sevk"];

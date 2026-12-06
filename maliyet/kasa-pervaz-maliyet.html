@@ -64,6 +64,7 @@
     <div class="box res"><label>MDF maliyeti (TL/boy)</label><div class="val" id="k_mdf"></div></div>
     <div class="box res"><label>Diğer kalemler (TL/boy)</label><div class="val" id="k_diger"></div></div>
     <div class="box res"><label>TOPLAM MALİYET (TL/boy)</label><div class="val" id="k_toplam"></div></div>
+    <div class="box res"><label>SATIŞ, %<span class="karY"></span> kârlı (TL/boy)</label><div class="val" id="k_satis"></div></div>
   </div>
 
   <h2>Matematik hesabı</h2>
@@ -91,6 +92,7 @@
     <div class="box res"><label>MDF maliyeti (TL/boy)</label><div class="val" id="p_mdf"></div></div>
     <div class="box res"><label>Diğer kalemler (TL/boy)</label><div class="val" id="p_diger"></div></div>
     <div class="box res"><label>TOPLAM MALİYET (TL/boy)</label><div class="val" id="p_toplam"></div></div>
+    <div class="box res"><label>SATIŞ, %<span class="karY"></span> kârlı (TL/boy)</label><div class="val" id="p_satis"></div></div>
   </div>
 
   <h2>Matematik hesabı</h2>
@@ -120,6 +122,7 @@
     <div class="box"><label>KDV (%)</label><input type="number" step="0.5" min="0" id="a_kdv"></div>
     <div class="box"><label>Musa farkı (%)</label><input type="number" step="0.1" min="0" id="a_musa"></div>
     <div class="box"><label>Kredi kartı taksit farkı (%) – peşinse 0</label><input type="number" step="0.1" min="0" id="a_taksit"></div>
+    <div class="box"><label>Kâr (%)</label><input type="number" step="0.5" min="0" id="a_kar"></div>
   </div>
   <table class="lf">
     <tr><th>Levha</th><th>Starwood peşin (KDV hariç)</th><th>Nakliye / levha (TL)</th><th>Levha fiyatı (TL)</th></tr>
@@ -159,7 +162,7 @@ var VARSAYILAN = {
   a_kerf:5, a_ktol:1, a_tol:4,
   a_en:2800, a_boy:2100, a_lamba:5,
   a_pen:2800, a_pboy:2200, a_kulakKal:4, a_kAdet:60,
-  a_kdv:20, a_musa:3.5, a_taksit:10.5,
+  a_kdv:20, a_musa:3.5, a_taksit:10.5, a_kar:30,
   a_pf_22:0, a_nk_22:0,
   a_pf_18:0, a_nk_18:0,
   a_pf_12:0, a_nk_12:0,
@@ -215,6 +218,7 @@ function lf(k) {
   var v = pf * (1 + num("a_kdv") / 100) * (1 + num("a_musa") / 100) * (1 + num("a_taksit") / 100) + nk;
   return Math.round(v * 100) / 100;
 }
+function nk(k) { return lf(k) > 0 ? num("a_nk_" + k) : 0; }
 function kasaLevha()   { return {en:num("a_en"),  boy:num("a_boy")}; }
 function pervazLevha() { return {en:num("a_pen"), boy:num("a_pboy")}; }
 
@@ -237,6 +241,8 @@ function toleransIpucu(w, maliyetFn) {
   return {olcu: enIyi.w / 10, fark: w - enIyi.w, maliyet: enIyi.maliyet, kazanc: simdi - enIyi.maliyet};
 }
 
+/* Satış = (maliyet − nakliye payı) × (1 + kâr) + nakliye payı. Kâr nakliyeye uygulanmaz. */
+function satis(maliyet, nak) { return (maliyet - nak) * (1 + num("a_kar") / 100) + nak; }
 function digerToplam(grup) {
   var t = 0, o = D[grup] || {};
   for (var i = 0; i < KALEMLER.length; i++) t += parseFloat(o[KALEMLER[i]]) || 0;
@@ -252,7 +258,9 @@ function kasaHesap(olcuCm, boyCm, tip) {
   var lv = kasaLevha(), g = levhaAdet(w, b, lv), bn = levhaAdet(wb, b, lv);
   var mg = g.adet ? fGovde / g.adet : NaN;
   var mb = bn.adet ? f12 / bn.adet : NaN;
-  return {govdeKal:govdeKal, fGovde:fGovde, f12:f12, w:w, wb:wb, g:g, bn:bn, mg:mg, mb:mb, mdf:mg+mb};
+  var gk = tip === "18" ? "18" : "22";
+  var nak = (g.adet ? nk(gk) / g.adet : NaN) + (bn.adet ? nk("12") / bn.adet : NaN);
+  return {govdeKal:govdeKal, fGovde:fGovde, f12:f12, w:w, wb:wb, g:g, bn:bn, mg:mg, mb:mb, mdf:mg+mb, nak:nak};
 }
 
 function pervazHesap(olcuCm, boyCm, kal, kulakCm) {
@@ -267,7 +275,9 @@ function pervazHesap(olcuCm, boyCm, kal, kulakCm) {
   var sayilan = Math.floor(num("a_kAdet"));
   if (wk > 0 && sayilan > 0) { k.hesap = k.adet; k.adet = sayilan; k.sayilan = true; }
   var mk = wk > 0 ? (k.adet ? fK / k.adet : NaN) : 0;
-  return {fYuz:fYuz, fK:fK, w:w, wg:wg, wk:wk, y:y, k:k, my:my, mk:mk, mdf:my+mk};
+  var yk = kal === "12" ? "12p" : kal === "8" ? "8" : "9";
+  var nak = (y.adet ? nk(yk) / y.adet : NaN) + (wk > 0 ? (k.adet ? nk("k") / k.adet : NaN) : 0);
+  return {fYuz:fYuz, fK:fK, w:w, wg:wg, wk:wk, y:y, k:k, my:my, mk:mk, mdf:my+mk, nak:nak};
 }
 
 function uyar(id, liste) {
@@ -288,6 +298,8 @@ function ciz() {
   el("k_mdf").textContent = tl(K.mdf);
   el("k_diger").textContent = tl(kd);
   el("k_toplam").textContent = tl(K.mdf + kd);
+  el("k_satis").textContent = tl(satis(K.mdf + kd, K.nak));
+  [].forEach.call(document.querySelectorAll(".karY"), function (x) { x.textContent = sy(num("a_kar")); });
   el("k_math").textContent =
     "Kural: şerit = ⌊(" + sy(num("a_en")) + " + " + sy(num("a_kerf")) + ") ÷ (en − " + sy(num("a_ktol")) + " + " + sy(num("a_kerf")) + ")⌋, levha " + sy(num("a_en")/10) + "×" + sy(num("a_boy")/10) + " cm\n" +
     "1) Gövde (" + K.govdeKal + " mm):  şerit eni " + sy(ko) + " cm  →  levhadan " + K.g.adet + " boy" +
@@ -298,7 +310,8 @@ function ciz() {
     "   " + tl(K.f12) + " TL ÷ " + K.bn.adet + " = " + tl(K.mb) + " TL/boy\n" +
     "3) MDF toplam:  " + tl(K.mg) + " + " + tl(K.mb) + " = " + tl(K.mdf) + " TL/boy\n" +
     "4) Diğer kalemler:  " + tl(kd) + " TL/boy\n" +
-    "5) TOPLAM:  " + tl(K.mdf + kd) + " TL/boy";
+    "5) TOPLAM MALİYET:  " + tl(K.mdf + kd) + " TL/boy  (içinde nakliye payı " + tl(K.nak) + ")\n" +
+    "6) SATIŞ:  (" + tl(K.mdf + kd) + " − " + tl(K.nak) + ") × " + sy(1 + num("a_kar") / 100, 4) + " + " + tl(K.nak) + " = " + tl(satis(K.mdf + kd, K.nak)) + " TL/boy";
   var ku = [];
   if (ko <= 0) ku.push("Kasa ölçüsünü yazın.");
   else if (K.wb <= 0) ku.push("Lamba payı (" + sy(num("a_lamba")) + " cm) kasa ölçüsünden büyük ya da eşit; bini genişliği sıfır çıkıyor.");
@@ -314,10 +327,10 @@ function ciz() {
       Ky.g.adet + ", bini " + Ky.bn.adet + " boy çıkar; MDF maliyeti " + tl(ip.maliyet) + " TL/boy olur (" + tl(ip.kazanc) + " TL ucuz).";
   } else h.style.display = "none";
 
-  var t = "<tr><th>Kasa (cm)</th><th>Gövde boy/levha</th><th>Bini boy/levha</th><th>MDF (TL/boy)</th><th>Toplam (TL/boy)</th></tr>";
+  var t = "<tr><th>Kasa (cm)</th><th>Gövde boy/levha</th><th>Bini boy/levha</th><th>MDF (TL/boy)</th><th>Toplam maliyet (TL/boy)</th><th>Satış (TL/boy)</th></tr>";
   KASA_OLCULER.forEach(function (o) {
     var r = kasaHesap(o, kb, kt);
-    t += "<tr><td>" + o + "</td><td>" + r.g.adet + "</td><td>" + r.bn.adet + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + kd) + "</td></tr>";
+    t += "<tr><td>" + o + "</td><td>" + r.g.adet + "</td><td>" + r.bn.adet + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + kd) + "</td><td>" + tl(satis(r.mdf + kd, r.nak)) + "</td></tr>";
   });
   el("k_tablo").innerHTML = t;
 
@@ -328,6 +341,7 @@ function ciz() {
   el("p_mdf").textContent = tl(P.mdf);
   el("p_diger").textContent = tl(pd);
   el("p_toplam").textContent = tl(P.mdf + pd);
+  el("p_satis").textContent = tl(satis(P.mdf + pd, P.nak));
   var m = "Kural: şerit = ⌊(" + sy(num("a_pen")) + " + " + sy(num("a_kerf")) + ") ÷ (en − " + sy(num("a_ktol")) + " + " + sy(num("a_kerf")) + ")⌋, levha " + sy(num("a_pen")/10) + "×" + sy(num("a_pboy")/10) + " cm\n" +
           "1) Gövde (" + pk + " mm):  şerit eni " + (pku > 0 ? sy(po * 10) + " − " + sy(num("a_kulakKal")) + " = " + sy(P.wg) + " mm" : sy(po) + " cm") +
           "  →  levhadan " + P.y.adet + " boy" +
@@ -340,7 +354,8 @@ function ciz() {
   else m += "2) Kılçık yok (düz pervaz)\n";
   m += "3) MDF toplam:  " + tl(P.my) + " + " + tl(P.mk) + " = " + tl(P.mdf) + " TL/boy\n" +
        "4) Diğer kalemler:  " + tl(pd) + " TL/boy\n" +
-       "5) TOPLAM:  " + tl(P.mdf + pd) + " TL/boy";
+       "5) TOPLAM MALİYET:  " + tl(P.mdf + pd) + " TL/boy  (içinde nakliye payı " + tl(P.nak) + ")\n" +
+       "6) SATIŞ:  (" + tl(P.mdf + pd) + " − " + tl(P.nak) + ") × " + sy(1 + num("a_kar") / 100, 4) + " + " + tl(P.nak) + " = " + tl(satis(P.mdf + pd, P.nak)) + " TL/boy";
   el("p_math").textContent = m;
   var pu = [];
   if (po <= 0) pu.push("Pervaz genişliğini yazın.");
@@ -357,10 +372,10 @@ function ciz() {
       Py.y.adet + " boy çıkar; MDF maliyeti " + tl(ip2.maliyet) + " TL/boy olur (" + tl(ip2.kazanc) + " TL ucuz).";
   } else h2.style.display = "none";
 
-  var t2 = "<tr><th>Pervaz (cm)</th><th>Gövde boy/levha</th><th>Kılçık boy/levha</th><th>MDF (TL/boy)</th><th>Toplam (TL/boy)</th></tr>";
+  var t2 = "<tr><th>Pervaz (cm)</th><th>Gövde boy/levha</th><th>Kılçık boy/levha</th><th>MDF (TL/boy)</th><th>Toplam maliyet (TL/boy)</th><th>Satış (TL/boy)</th></tr>";
   PERVAZ_OLCULER.forEach(function (o) {
     var r = pervazHesap(o, pb, pk, pku);
-    t2 += "<tr><td>" + o + "</td><td>" + r.y.adet + "</td><td>" + (pku > 0 ? r.k.adet : "—") + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + pd) + "</td></tr>";
+    t2 += "<tr><td>" + o + "</td><td>" + r.y.adet + "</td><td>" + (pku > 0 ? r.k.adet : "—") + "</td><td>" + tl(r.mdf) + "</td><td>" + tl(r.mdf + pd) + "</td><td>" + tl(satis(r.mdf + pd, r.nak)) + "</td></tr>";
   });
   el("p_tablo").innerHTML = t2;
 }

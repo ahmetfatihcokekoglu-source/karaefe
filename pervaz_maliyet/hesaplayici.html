@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarmalı Pervaz Maliyet Hesaplayıcısı — Karaefe</title>
+<style>
+  :root { --ana: #5b3a1e; --acik: #f7f1ea; --cizgi: #e2d6c8; --iyi: #1f7a3a; --kotu: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--acik); color: #222; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { color: var(--ana); font-size: 1.5rem; margin: 0 0 4px; }
+  p.alt { margin: 0 0 20px; color: #666; }
+  section { background: #fff; border: 1px solid var(--cizgi); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; color: var(--ana); }
+  .girdiler { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px 16px; }
+  label { display: flex; flex-direction: column; font-size: .85rem; color: #555; gap: 4px; }
+  input { font-size: 1rem; padding: 8px 10px; border: 1px solid var(--cizgi); border-radius: 6px; font-variant-numeric: tabular-nums; }
+  input:focus { outline: 2px solid var(--ana); border-color: transparent; }
+  input.hatali { border-color: var(--kotu); background: #fdecea; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { padding: 7px 4px; border-bottom: 1px solid var(--cizgi); text-align: left; }
+  td.s, th.s { text-align: right; }
+  tr.toplam td { font-weight: 700; border-top: 2px solid var(--ana); border-bottom: none; }
+  .ozet { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .kart { border-radius: 8px; padding: 12px 14px; background: var(--acik); }
+  .kart .b { font-size: .8rem; color: #666; }
+  .kart .d { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .iyi { color: var(--iyi); } .kotu { color: var(--kotu); }
+  .not { font-size: .85rem; color: #666; margin-top: 10px; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--ana); background: #fff; color: var(--ana); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sarmalı Pervaz Maliyet Hesaplayıcısı</h1>
+  <p class="alt">Ham pervazı folyo ile kendimiz sarmamızın maliyeti, toptancının sarmalı fiyatıyla karşılaştırılır. Ondalık için virgül ya da nokta kullanabilirsiniz.</p>
+
+  <section>
+    <h2>Girdiler <button type="button" id="sifirla">Varsayılanlara dön</button></h2>
+    <div class="girdiler">
+      <label>Folyo fiyatı (TL/m²)<input id="folyoTlM2" inputmode="decimal" value="45"></label>
+      <label>Pervaz başına folyo (m²)<input id="folyoM2" inputmode="decimal" value="0,3124"></label>
+      <label>Folyo firesi (%)<input id="firePct" inputmode="decimal" value="3"></label>
+      <label>Tutkal (TL/adet)<input id="tutkal" inputmode="decimal" value="5,68"></label>
+      <label>İşçilik (TL/adet)<input id="iscilik" inputmode="decimal" value="3,86"></label>
+      <label>Ham pervaz (TL/adet)<input id="hamPervaz" inputmode="decimal" value="73,44"></label>
+      <label>Toptancı sarmalı fiyatı (TL/adet)<input id="toptanci" inputmode="decimal" value="98"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sonuç</h2>
+    <div class="ozet">
+      <div class="kart"><div class="b">Sarmalı maliyetimiz</div><div class="d" id="oMaliyet">–</div></div>
+      <div class="kart"><div class="b">Toptancıyla fark (adet başına)</div><div class="d" id="oFark">–</div><div class="b" id="oFarkNot"></div></div>
+      <div class="kart"><div class="b">Başabaş folyo fiyatı</div><div class="d" id="oBasabas">–</div><div class="b">Bu fiyatın üstünde toptancı daha ucuz</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Döküm (1 adet)</h2>
+    <table>
+      <tbody>
+        <tr><td>Folyo <span id="dFolyoAcik" class="not"></span></td><td class="s" id="dFolyo"></td></tr>
+        <tr><td>Tutkal</td><td class="s" id="dTutkal"></td></tr>
+        <tr><td>İşçilik</td><td class="s" id="dIscilik"></td></tr>
+        <tr><td>Ham pervaz</td><td class="s" id="dHam"></td></tr>
+        <tr class="toplam"><td>Toplam</td><td class="s" id="dToplam"></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Folyo fiyatı değişirse</h2>
+    <table>
+      <thead><tr><th>Folyo (TL/m²)</th><th class="s">Maliyet</th><th class="s">Toptancıyla fark</th></tr></thead>
+      <tbody id="senaryo"></tbody>
+    </table>
+    <p class="not">Diğer girdiler sabit tutulur. Folyo fiyatı 1 TL/m² artınca maliyet <span id="hassasiyet"></span> artar.</p>
+  </section>
+
+  <p class="not">Formül: maliyet = folyo TL/m² × folyo m² × (1 + fire) + tutkal + işçilik + ham pervaz.
+  Başabaş folyo = (toptancı − tutkal − işçilik − ham pervaz) ÷ (folyo m² × (1 + fire)).</p>
+</main>
+
+<script id="hesap">
+// Saf hesap: DOM'a dokunmaz, testler bu bloğu doğrudan çalıştırır.
+function hesapla(g) {
+  var fireCarpani = 1 + g.firePct / 100;
+  var folyoBirim = g.folyoM2 * fireCarpani;          // fire dahil m² / adet
+  var folyo = g.folyoTlM2 * folyoBirim;
+  var maliyet = folyo + g.tutkal + g.iscilik + g.hamPervaz;
+  var fark = g.toptanci - maliyet;                    // + ise biz ucuzuz
+  var basabas = folyoBirim > 0
+    ? (g.toptanci - g.tutkal - g.iscilik - g.hamPervaz) / folyoBirim
+    : NaN;
+  return { folyo: folyo, folyoBirim: folyoBirim, maliyet: maliyet, fark: fark, basabas: basabas };
+}
+var VARSAYILAN = { folyoTlM2: 45, folyoM2: 0.3124, firePct: 3, tutkal: 5.68, iscilik: 3.86, hamPervaz: 73.44, toptanci: 98 };
+if (typeof module !== "undefined") module.exports = { hesapla: hesapla, VARSAYILAN: VARSAYILAN };
+</script>
+
+<script>
+(function () {
+  var alanlar = Object.keys(VARSAYILAN);
+  var tl = function (x, n) {
+    return x.toLocaleString("tr-TR", { minimumFractionDigits: n == null ? 2 : n, maximumFractionDigits: n == null ? 2 : n }) + " TL";
+  };
+  var sayi = function (s) { return Number(String(s).trim().replace(/\s/g, "").replace(",", ".")); };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function oku() {
+    var g = {}, tamam = true;
+    alanlar.forEach(function (a) {
+      var v = sayi($(a).value);
+      var bad = $(a).value.trim() === "" || !isFinite(v) || v < 0;
+      $(a).classList.toggle("hatali", bad);
+      if (bad) tamam = false;
+      g[a] = v;
+    });
+    return tamam ? g : null;
+  }
+
+  function goster() {
+    var g = oku();
+    if (!g) return;
+    var r = hesapla(g);
+    $("oMaliyet").textContent = tl(r.maliyet);
+    $("oFark").textContent = (r.fark >= 0 ? "+" : "−") + tl(Math.abs(r.fark));
+    $("oFark").className = "d " + (r.fark >= 0 ? "iyi" : "kotu");
+    $("oFarkNot").textContent = r.fark >= 0 ? "Kendimiz sarmak daha ucuz" : "Toptancıdan almak daha ucuz";
+    $("oBasabas").textContent = isFinite(r.basabas) ? tl(r.basabas) + "/m²" : "–";
+    $("dFolyoAcik").textContent = "(" + g.folyoM2.toLocaleString("tr-TR", { maximumFractionDigits: 4 }) + " m² × " + (1 + g.firePct / 100).toLocaleString("tr-TR", { maximumFractionDigits: 4 }) + " fire × " + tl(g.folyoTlM2) + "/m²)";
+    $("dFolyo").textContent = tl(r.folyo);
+    $("dTutkal").textContent = tl(g.tutkal);
+    $("dIscilik").textContent = tl(g.iscilik);
+    $("dHam").textContent = tl(g.hamPervaz);
+    $("dToplam").textContent = tl(r.maliyet);
+    $("hassasiyet").textContent = tl(r.folyoBirim, 3);
+
+    var fiyatlar = [35, 40, 45, 50, 55, 60];
+    if (fiyatlar.indexOf(g.folyoTlM2) < 0) fiyatlar.push(g.folyoTlM2);
+    fiyatlar.sort(function (a, b) { return a - b; });
+    $("senaryo").innerHTML = "";
+    fiyatlar.forEach(function (f) {
+      var s = hesapla(Object.assign({}, g, { folyoTlM2: f }));
+      var tr = document.createElement("tr");
+      if (f === g.folyoTlM2) tr.style.fontWeight = "700";
+      tr.innerHTML = "<td>" + f.toLocaleString("tr-TR") + "</td><td class='s'>" + tl(s.maliyet) +
+        "</td><td class='s " + (s.fark >= 0 ? "iyi" : "kotu") + "'>" + (s.fark >= 0 ? "+" : "−") + tl(Math.abs(s.fark)) + "</td>";
+      $("senaryo").appendChild(tr);
+    });
+  }
+
+  alanlar.forEach(function (a) { $(a).addEventListener("input", goster); });
+  $("sifirla").addEventListener("click", function () {
+    alanlar.forEach(function (a) { $(a).value = VARSAYILAN[a].toLocaleString("tr-TR", { maximumFractionDigits: 4 }); });
+    goster();
+  });
+  goster();
+})();
+</script>
+</body>
+</html>

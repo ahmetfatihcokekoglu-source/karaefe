@@ -37,3 +37,23 @@ python3 -m pytest -q tests            # testler
 
 **Fiyat değişince:** sadece `fiyatlar.csv` içindeki nakit sütununu güncelleyin.
 **Taksit farkı değişince:** sadece `oranlar.json` içindeki oranı değiştirin. İkisinde de `build.py` + `onizleme.js` çalıştırın.
+
+## Sarmalı pervaz maliyet hesaplayıcısı
+
+`pervaz_maliyet/hesaplayici.html` tek dosyadır; tarayıcıda açmak yeterli (internet gerekmez).
+Ham pervazı folyo ile kendimiz sararsak adet maliyetini, toptancının sarmalı fiyatıyla farkını ve başabaş folyo fiyatını gösterir.
+
+```
+maliyet  = folyo TL/m² × folyo m² × (1 + fire) + tutkal + işçilik + ham pervaz
+başabaş  = (toptancı − tutkal − işçilik − ham pervaz) ÷ (folyo m² × (1 + fire))
+```
+
+| Girdi | Varsayılan |
+|---|---|
+| Folyo | 45 TL/m², 0,3124 m², %3 fire → 14,48 TL |
+| Tutkal + işçilik + ham pervaz | 5,68 + 3,86 + 73,44 = 82,98 TL |
+| **Sarmalı maliyet** | **97,46 TL** |
+| Toptancı | 98 TL → fark **+0,54 TL** (biz ucuzuz) |
+| **Başabaş folyo** | **≈ 46,68 TL/m²** (üstünde toptancı ucuz) |
+
+Testler (`tests/test_pervaz_maliyet.py`) HTML içindeki hesap bloğunu Node ile çalıştırıp bu değerleri doğrular.

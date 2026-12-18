@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaefe Sipariş Formu</title>
+<style>
+:root {
+  --kirmizi: #da0512; --kirmizi-koyu: #a8000d; --siyah: #1a1916;
+  --krem: #f6f1ea; --soluk: #6e6a63; --cizgi: #e3ddd4; --giris: #fff8d6;
+  --font: "Saira", "Segoe UI", Arial, sans-serif;
+  --font-dar: "Saira Condensed", "Arial Narrow", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #d9d4cb; font: 400 9.5pt/1.3 var(--font); color: var(--siyah); }
+
+/* ---------- Araç çubuğu (yazdırılmaz) ---------- */
+.arac { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 8px 12px; background: var(--siyah); color: #fff; font-size: 13px; }
+.arac button { font: 600 13px var(--font); padding: 7px 14px; border: 0; border-radius: 4px; cursor: pointer;
+  background: #fff; color: var(--siyah); }
+.arac button.ana { background: var(--kirmizi); color: #fff; }
+.arac .bilgi { margin-left: auto; opacity: .75; font-size: 12px; }
+
+/* ---------- A4 sayfa ---------- */
+.sayfa { width: 210mm; height: 297mm; margin: 12px auto; background: #fff; padding: 9mm 10mm 8mm;
+  display: flex; flex-direction: column; gap: 3mm; box-shadow: 0 2px 12px rgba(0,0,0,.18); overflow: hidden; }
+
+input, textarea, select { font: inherit; color: inherit; border: 0; background: var(--giris); border-radius: 2px;
+  padding: 1px 4px; width: 100%; }
+textarea { resize: none; display: block; }
+input[type=number] { text-align: right; -moz-appearance: textfield; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Başlık */
+.ust { display: flex; align-items: stretch; border-bottom: 2.5px solid var(--kirmizi); padding-bottom: 2.5mm; gap: 4mm; }
+.logo { background: var(--kirmizi); color: #fff; border-radius: 10px; padding: 2.5mm 4mm; display: flex; flex-direction: column; justify-content: center; }
+.logo b { font: 800 22pt/1 var(--font-dar); letter-spacing: .5px; }
+.logo span { font: 600 7.5pt/1.2 var(--font); letter-spacing: 2px; text-transform: uppercase; }
+.firma { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1mm; font-size: 8.5pt; color: var(--soluk); }
+.firma input { background: transparent; border-bottom: 1px dotted var(--cizgi); padding: 0; }
+.belge { text-align: right; min-width: 62mm; }
+.belge h1 { margin: 0 0 1.5mm; font: 800 19pt/1 var(--font-dar); letter-spacing: .5px; text-transform: uppercase; }
+.belge table { margin-left: auto; border-collapse: collapse; }
+.belge td { padding: .4mm 0 .4mm 2mm; font-size: 9pt; }
+.belge td:first-child { color: var(--soluk); text-align: right; }
+.belge td:last-child { text-align: left; }
+.belge input, .belge .tarih-baski { width: 34mm; font-weight: 700; }
+
+/* Kutular */
+.kutu { border: 1px solid var(--cizgi); border-radius: 4px; }
+.kutu > h2 { margin: 0; padding: 1mm 2.5mm; font: 700 8pt/1.4 var(--font); letter-spacing: 1px; text-transform: uppercase;
+  background: var(--krem); border-bottom: 1px solid var(--cizgi); border-radius: 4px 4px 0 0; }
+.kutu > .ic { padding: 1.5mm 2.5mm; }
+.iki { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.alanlar { display: grid; grid-template-columns: 27mm 1fr; gap: 1mm 2mm; align-items: center; }
+.alanlar label { color: var(--soluk); font-size: 8.5pt; }
+
+/* Kalemler */
+table.kalem { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.kalem th { background: var(--siyah); color: #fff; font: 600 8pt/1.2 var(--font); text-transform: uppercase; letter-spacing: .5px;
+  padding: 1.6mm 1.5mm; text-align: left; }
+table.kalem th.s { text-align: right; }
+table.kalem td { border-bottom: 1px solid var(--cizgi); padding: .55mm 1mm; height: 6.6mm; }
+table.kalem tr:nth-child(even) td { background: #fcfaf7; }
+table.kalem td.no { text-align: center; color: var(--soluk); font-size: 8pt; }
+table.kalem td.tutar { text-align: right; font-weight: 700; white-space: nowrap; padding-right: 1.5mm; }
+table.kalem input { padding: .6mm 1.2mm; }
+textarea.sig { height: 5.5mm; line-height: 1.12; overflow: hidden; padding: .4mm 1.2mm; }
+.alanlar textarea.sig { height: 8.4mm; }
+.alt > .kutu:has(> table.toplam) { align-self: start; }
+table.kalem input[data-s=urun] { font-weight: 500; }
+table.kalem input.elle { box-shadow: inset 0 0 0 1px #f0b400; }
+
+/* Alt bölüm */
+.alt { flex: 1; display: grid; grid-template-columns: 1fr 74mm; gap: 3mm; }
+.odeme { display: flex; flex-wrap: wrap; gap: 1mm 4mm; margin-bottom: 1.5mm; }
+.odeme label { display: flex; align-items: center; gap: 1mm; cursor: pointer; white-space: nowrap; }
+.odeme input { width: auto; margin: 0; accent-color: var(--kirmizi); }
+.taksit-bilgi { font-size: 8.5pt; color: var(--soluk); min-height: 4.2mm; }
+.taksit-bilgi b { color: var(--siyah); }
+table.toplam { width: 100%; border-collapse: collapse; }
+table.toplam td { padding: .9mm 2.5mm; border-bottom: 1px solid var(--cizgi); }
+table.toplam td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+table.toplam td input { width: 14mm; display: inline-block; text-align: right; }
+table.toplam tr.genel td { background: var(--kirmizi); color: #fff; font: 800 12pt/1.2 var(--font-dar); border: 0; padding: 1.6mm 2.5mm; }
+table.toplam tr.kucuk td { font-size: 8pt; color: var(--soluk); font-weight: 400; }
+table.toplam tr.kalan td { font-weight: 800; font-size: 10.5pt; }
+
+.kosullar textarea { min-height: 25mm; font-size: 8.3pt; line-height: 1.35; background: #fffdf2; }
+.notlar textarea { font-size: 8.5pt; }
+
+.imza { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: auto; }
+.imza div { border-top: 1px solid var(--siyah); padding-top: 1mm; text-align: center; font-size: 8.5pt; }
+.imza small { display: block; color: var(--soluk); font-size: 7.5pt; margin-top: 7mm; }
+.dip { display: flex; justify-content: space-between; border-top: 1px solid var(--cizgi); padding-top: 1.5mm; font-size: 7.5pt; color: var(--soluk); }
+
+.tarih-baski { display: none; font-weight: inherit; }
+
+/* ---------- Yazdırma ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .arac { display: none; }
+  .sayfa { margin: 0; box-shadow: none; page-break-after: avoid; break-after: avoid; }
+  input, textarea, select { background: transparent !important; box-shadow: none !important; }
+  input::placeholder, textarea::placeholder { color: transparent; }
+  .kosullar textarea { background: transparent; }
+  input[type=date] { display: none; }
+  .tarih-baski { display: inline-block; padding: 1px 4px; }
+  input:focus, textarea:focus, select:focus { outline: none; }
+  input::-webkit-calendar-picker-indicator, select { -webkit-appearance: none; appearance: none; }
+  input::-webkit-calendar-picker-indicator { display: none; }
+}
+
+</style>
+</head>
+<body data-form="siparis" data-satir="13">
+<div class="arac">
+  <button class="ana" onclick="window.print()">Yazdır / PDF</button>
+  <button onclick="Form.yeni()">Yeni sipariş</button>
+  <button onclick="Form.temizle()">Formu temizle</button>
+  <span class="bilgi">Sarı alanlar doldurulur. Ürün kutusuna yazınca fiyat listesinden seçilir. Form bu tarayıcıda kendiliğinden saklanır.</span>
+</div>
+
+<div class="sayfa">
+  <div class="ust">
+    <div class="logo"><b>KARAEFE</b><span>Orman Ürünleri</span></div>
+    <div class="firma">
+      <input data-k="firma_adres" data-kalici placeholder="Firma adresi">
+      <input data-k="firma_iletisim" data-kalici placeholder="Telefon · e-posta · web">
+    </div>
+    <div class="belge">
+      <h1>Sipariş Formu</h1>
+      <table>
+        <tr><td>Sipariş No</td><td><input data-k="no" id="belgeNo"></td></tr>
+        <tr><td>Tarih</td><td><input type="date" required data-k="tarih" id="tarih"></td></tr>
+        <tr><td>Teklif No</td><td><input data-k="teklif_no" placeholder="varsa"></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="iki">
+    <div class="kutu"><h2>Müşteri</h2><div class="ic alanlar">
+      <label>Ad Soyad / Firma</label><input data-k="musteri_ad">
+      <label>Telefon</label><input data-k="musteri_tel">
+      <label>Adres</label><textarea class="sig" rows="1" data-k="musteri_adres"></textarea>
+      <label>Vergi D. / No</label><input data-k="musteri_vergi">
+    </div></div>
+    <div class="kutu"><h2>Teslimat</h2><div class="ic alanlar">
+      <label>Teslim tarihi</label><input type="date" required data-k="teslim_tarih">
+      <label>Teslim şekli</label><select data-k="teslim_sekli"><option>Mağazadan teslim</option><option>Adrese teslim</option><option>Kargo / nakliye</option></select>
+      <label>Teslim adresi</label><textarea class="sig" rows="1" data-k="teslim_adres" placeholder="müşteri adresinden farklıysa"></textarea>
+      <label>Teslim alacak</label><input data-k="teslim_kisi">
+    </div></div>
+  </div>
+
+  <table class="kalem" id="kalemler">
+    <colgroup><col style="width:7mm"><col><col style="width:32mm"><col style="width:12mm"><col style="width:19mm"><col style="width:25mm"></colgroup>
+    <thead><tr><th>#</th><th>Ürün (fiyat listesinden)</th><th>Açıklama / kesim / bant</th><th class="s">Adet</th><th class="s">Birim ₺</th><th class="s">Tutar</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="alt">
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <div class="kutu"><h2>Ödeme şekli</h2><div class="ic">
+        <div class="odeme" id="odeme"></div>
+        <div class="taksit-bilgi" id="taksitBilgi"></div>
+      </div></div>
+      <div class="kutu notlar" style="flex:1;display:flex;flex-direction:column"><h2>Notlar</h2><div class="ic" style="flex:1;display:flex">
+        <textarea data-k="notlar" style="flex:1" placeholder="Özel istekler, kesim listesi, teslimat notu…"></textarea>
+      </div></div>
+    </div>
+    <div class="kutu"><table class="toplam">
+      <tr><td>Ara toplam</td><td id="araToplam"></td></tr>
+      <tr><td>İskonto % <input type="number" step="0.01" min="0" max="100" data-k="iskonto" id="iskonto"></td><td id="iskontoTutar"></td></tr>
+      <tr class="genel"><td>GENEL TOPLAM</td><td id="genelToplam"></td></tr>
+      <tr class="kucuk"><td>KDV (%<span id="kdvOran"></span>) dahil · matrah</td><td id="matrah"></td></tr>
+      <tr class="kucuk"><td>İçindeki KDV</td><td id="kdvTutar"></td></tr>
+      <tr><td>Peşinat / kapora ₺</td><td><input type="number" step="0.01" min="0" data-k="pesinat" id="pesinat" style="width:26mm"></td></tr>
+      <tr class="kalan"><td>KALAN</td><td id="kalan"></td></tr>
+    </table></div>
+  </div>
+
+  <div class="imza">
+    <div>Satıcı (Karaefe)<small>Ad Soyad · İmza</small></div>
+    <div>Müşteri — siparişi onaylıyorum<small>Ad Soyad · İmza</small></div>
+  </div>
+  <div class="dip"><span>Fiyatlar KDV dahildir. Taksitli fiyatlar nakit fiyattan taksit farkı eklenerek hesaplanır.</span><span>Fiyat listesi: 05.12.2026</span></div>
+</div>
+
+<script>
+const KATALOG = {"kdv": 20, "liste_tarihi": "05.12.2026", "oran_metni": "3 taksit %5,5, 6 taksit %10,5, 9 taksit %15", "siparis_dosyasi": "001_Karaefe_Siparis_Formu.html", "urunler": [{"ad": "Suntalam Süperfine · 8 mm · 210×280 · 1. Grup Beyaz", "f": [1422, 1500, 1571, 1635]}, {"ad": "Suntalam Süperfine · 8 mm · 210×280 · 2. Grup", "f": [1491, 1573, 1648, 1715]}, {"ad": "Suntalam Süperfine · 8 mm · 210×280 · 3. Grup", "f": [1563, 1649, 1727, 1797]}, {"ad": "Suntalam Süperfine · Beyaz · 18 mm · 210×280 · 1. Grup Beyaz", "f": [1773, 1871, 1959, 2039]}, {"ad": "Suntalam Süperfine · Beyaz · 18 mm · 183×366 · 1. Grup Beyaz", "f": [2018, 2129, 2230, 2321]}, {"ad": "Suntalam Goldstar · 18 mm · 210×280 · 1. Grup Beyaz", "f": [1701, 1795, 1880, 1956]}, {"ad": "Suntalam Goldstar · 18 mm · 210×280 · 2. Grup", "f": [1781, 1879, 1968, 2048]}, {"ad": "Suntalam Goldstar · 18 mm · 210×280 · 3. Grup", "f": [1865, 1968, 2061, 2145]}, {"ad": "Suntalam Goldstar · 18 mm · 183×366 · 1. Grup Beyaz", "f": [1936, 2042, 2139, 2226]}, {"ad": "Suntalam Goldstar · 18 mm · 183×366 · 2. Grup", "f": [2027, 2138, 2240, 2331]}, {"ad": "Suntalam Goldstar · 18 mm · 183×366 · 3. Grup", "f": [2123, 2240, 2346, 2441]}, {"ad": "Suntalam Bluestar · 18 mm · 210×280 · 1. Grup Beyaz", "f": [1648, 1739, 1821, 1895]}, {"ad": "Suntalam Bluestar · 18 mm · 210×280 · 2. Grup", "f": [1726, 1821, 1907, 1985]}, {"ad": "Suntalam Bluestar · 18 mm · 210×280 · 3. Grup", "f": [1807, 1906, 1997, 2078]}, {"ad": "Suntalam Bluestar · 18 mm · 183×366 · 1. Grup Beyaz", "f": [1880, 1983, 2077, 2162]}, {"ad": "Suntalam Bluestar · 18 mm · 183×366 · 2. Grup", "f": [1968, 2076, 2175, 2263]}, {"ad": "Suntalam Bluestar · 18 mm · 183×366 · 3. Grup", "f": [2061, 2174, 2277, 2370]}, {"ad": "MDFlam 1. Kalite · Beyaz · 18 mm · 210×280 · 1. Grup Beyaz", "f": [2845, 3001, 3144, 3272]}, {"ad": "MDFlam 1. Kalite · Beyaz · 18 mm · 183×366 · 1. Grup Beyaz", "f": [3552, 3747, 3925, 4085]}, {"ad": "MDFlam CNC · Karbeyaz Tekyüz · 18 mm · 210×280 · Beyaz Membran", "f": [3472, 3663, 3837, 3993]}, {"ad": "MDFlam CNC · Karbeyaz Tekyüz · 18 mm · 210×280 · Beyaz Lake", "f": [3472, 3663, 3837, 3993]}, {"ad": "Megalam · 8 mm · 210×280 · 1. Grup Beyaz", "f": [1738, 1834, 1920, 1999]}, {"ad": "Megalam · 8 mm · 210×280 · 2. Grup", "f": [1829, 1930, 2021, 2103]}, {"ad": "Megalam · 8 mm · 210×280 · 3. Grup", "f": [1910, 2015, 2111, 2197]}, {"ad": "Megalam · 18 mm · 210×280 · 1. Grup Beyaz", "f": [2562, 2703, 2831, 2946]}, {"ad": "Megalam · 18 mm · 210×280 · 2. Grup", "f": [2685, 2833, 2967, 3088]}, {"ad": "Megalam · 18 mm · 210×280 · 3. Grup", "f": [2813, 2968, 3108, 3235]}, {"ad": "Megalam · 18 mm · 183×366 · 1. Grup Beyaz", "f": [3200, 3376, 3536, 3680]}, {"ad": "Megalam · 18 mm · 183×366 · 2. Grup", "f": [3354, 3538, 3706, 3857]}, {"ad": "Megalam · 18 mm · 183×366 · 3. Grup", "f": [3515, 3708, 3884, 4042]}, {"ad": "Ultralam · 18 mm · 210×280 · 1. Grup Beyaz", "f": [2700, 2849, 2984, 3105]}, {"ad": "Ultralam · 18 mm · 183×366 · 1. Grup Beyaz", "f": [3376, 3562, 3730, 3882]}, {"ad": "Boyalı Yonga Levha · Goldstar · 8 mm · 210×280 · Düz/Tekyüz", "f": [841, 887, 929, 967]}, {"ad": "Boyalı Yonga Levha · Goldstar · 8 mm · 210×280 · Düz/Düz", "f": [974, 1028, 1076, 1120]}, {"ad": "Boyalı Yonga Levha · Goldstar · 8 mm · 210×280 · Desen/Tekyüz", "f": [873, 921, 965, 1004]}, {"ad": "Boyalı Yonga Levha · Goldstar · 8 mm · 210×280 · Desen/Desen", "f": [1011, 1067, 1117, 1163]}, {"ad": "Boyalı Yonga Levha · Goldstar · 18 mm · 210×280 · Düz/Tekyüz", "f": [1472, 1553, 1627, 1693]}, {"ad": "Boyalı MDF · 2,5 mm · 210×280 · Düz/Tekyüz", "f": [562, 593, 621, 646]}, {"ad": "Boyalı MDF · 2,7 mm · 210×280 · Düz/Tekyüz", "f": [581, 613, 642, 668]}, {"ad": "Boyalı MDF · 18 mm · 210×280 · Düz/Tekyüz", "f": [2853, 3010, 3153, 3281]}, {"ad": "Boyalı MDF · 18 mm · 210×280 · Düz/Düz", "f": [3065, 3234, 3387, 3525]}, {"ad": "Boyalı MDF Mega · 4 mm · 210×280 · Düz/Tekyüz", "f": [740, 781, 818, 851]}, {"ad": "Boyalı MDF Mega · 5 mm · 210×280 · Düz/Tekyüz", "f": [925, 976, 1022, 1064]}, {"ad": "Ham MDF · 1,5 mm · 210×280 · Zımps.", "f": [319, 337, 352, 367]}, {"ad": "Ham MDF · 2 mm · 210×280 · Zımps.", "f": [376, 397, 415, 432]}, {"ad": "Ham MDF · 2,5 mm · 210×280 · Zımps.", "f": [446, 471, 493, 513]}, {"ad": "Ham MDF · 2,7 mm · 210×280 · Zımps.", "f": [465, 491, 514, 535]}, {"ad": "Ham MDF · 2,7 mm · 210×170 · Zımps.", "f": [283, 299, 313, 325]}, {"ad": "Ham MDF · 4 mm · 210×280 · Zımps.", "f": [663, 699, 733, 762]}, {"ad": "Ham MDF · 6 mm · 210×280 · Zımps.", "f": [918, 968, 1014, 1056]}, {"ad": "Ham MDF · 6 mm · 210×280", "f": [979, 1033, 1082, 1126]}, {"ad": "Ham MDF · 8 mm · 210×280", "f": [1229, 1297, 1358, 1413]}, {"ad": "Ham MDF · 10 mm · 210×280", "f": [1518, 1601, 1677, 1746]}, {"ad": "Ham MDF · 12 mm · 210×280", "f": [1753, 1849, 1937, 2016]}, {"ad": "Ham MDF · 16 mm · 210×280", "f": [2314, 2441, 2557, 2661]}, {"ad": "Ham MDF · 18 mm · 210×280", "f": [2541, 2681, 2808, 2922]}, {"ad": "Ham MDF · 16 mm · 183×366", "f": [2888, 3047, 3191, 3321]}, {"ad": "Ham MDF · 18 mm · 183×366", "f": [3173, 3348, 3506, 3649]}, {"ad": "Ham MDF · 4 mm · 220×280", "f": [792, 836, 875, 911]}, {"ad": "Ham MDF · 6 mm · 220×280", "f": [1074, 1133, 1187, 1235]}, {"ad": "Ham MDF · 9 mm · 220×280", "f": [1510, 1593, 1669, 1737]}, {"ad": "Ham MDF · 12 mm · 220×280", "f": [1927, 2033, 2129, 2216]}, {"ad": "Ham MDF · 4 mm · 183×210", "f": [462, 487, 511, 531]}, {"ad": "Ham MDF · 4 mm · 183×210 · Kapı panellik", "f": [410, 433, 453, 472]}, {"ad": "Ham MDF · 18 mm · 210×280 · Membran/Lake", "f": [3224, 3401, 3563, 3708]}, {"ad": "Ham MDF · 22 mm · 210×280 · HDF", "f": [3580, 3777, 3956, 4117]}, {"ad": "Ham MDF · 25 mm · 210×280 · HDF", "f": [4148, 4376, 4584, 4770]}, {"ad": "Ham MDF · 30 mm · 210×280 · HDF", "f": [5209, 5495, 5756, 5990]}, {"ad": "Ham MDF · 6 mm · 210×280 · FR", "f": [2533, 2672, 2799, 2913]}, {"ad": "Ham MDF · 8 mm · 210×280 · FR", "f": [3072, 3241, 3395, 3533]}, {"ad": "Ham MDF · 18 mm · 210×280 · FR", "f": [6181, 6521, 6830, 7108]}, {"ad": "Ultra MDF · 18 mm · 210×280", "f": [2351, 2480, 2598, 2704]}, {"ad": "Ultra MDF · 18 mm · 183×366", "f": [2976, 3140, 3288, 3422]}, {"ad": "Ham Yonga Levha · 18 mm · 210×280 · Goldstar", "f": [1419, 1497, 1568, 1632]}, {"ad": "Ham Yonga Levha · 18 mm · 210×280 · Bluestar", "f": [1349, 1423, 1491, 1551]}, {"ad": "Ham Yonga Levha · 18 mm · 210×280 · Kapak suntası", "f": [1265, 1335, 1398, 1455]}, {"ad": "Ham Yonga Levha · 18 mm · 183×366 · Goldstar", "f": [1541, 1626, 1703, 1772]}, {"ad": "Ham Yonga Levha · 18 mm · 183×366 · Bluestar", "f": [1468, 1549, 1622, 1688]}, {"ad": "Ham Yonga Levha · 18 mm · 183×366 · Kapak suntası", "f": [1373, 1449, 1517, 1579]}, {"ad": "Mega MDF · 4 mm · 210×280 · Zımps.", "f": [628, 663, 694, 722]}, {"ad": "Mega MDF · 5 mm · 210×280 · Zımps.", "f": [787, 830, 870, 905]}, {"ad": "Mega MDF · 6 mm · 210×280", "f": [881, 929, 974, 1013]}, {"ad": "Mega MDF · 8 mm · 210×280", "f": [1153, 1216, 1274, 1326]}, {"ad": "Mega MDF · 10 mm · 210×280", "f": [1415, 1493, 1564, 1627]}, {"ad": "Mega MDF · 12 mm · 210×280", "f": [1633, 1723, 1804, 1878]}, {"ad": "Mega MDF · 14 mm · 210×280", "f": [1810, 1910, 2000, 2082]}, {"ad": "Mega MDF · 16 mm · 210×280", "f": [2040, 2152, 2254, 2346]}, {"ad": "Mega MDF · 18 mm · 210×280", "f": [2228, 2351, 2462, 2562]}, {"ad": "Mega MDF · 18 mm · 210×280 · Kapak", "f": [2121, 2238, 2344, 2439]}, {"ad": "Mega MDF · 16 mm · 183×366", "f": [2549, 2689, 2817, 2931]}, {"ad": "Mega MDF · 18 mm · 183×366", "f": [2778, 2931, 3070, 3195]}, {"ad": "Mega MDF · 18 mm · 183×366 · Kapak", "f": [2645, 2790, 2923, 3042]}, {"ad": "Mega MDF · 10 mm · 183×210", "f": [924, 975, 1021, 1063]}]};
+/* Karaefe sipariş / teklif formu ortak kodu. Tüm para hesapları kuruş (tam sayı) ile yapılır. */
+const Form = (() => {
+  const TUR = document.body.dataset.form;            // "siparis" | "teklif"
+  const SATIR = +document.body.dataset.satir;
+  const ANAHTAR = "karaefe_" + TUR;
+  const FIRMA = "karaefe_firma";
+  const ODEMELER = [["0", "Nakit"], ["3", "3 taksit"], ["6", "6 taksit"], ["9", "9 taksit"]];
+  const VARSAYILAN_KOSULLAR = [
+    "Fiyatlara KDV (%" + KATALOG.kdv + ") dahildir.",
+    "Taksitli fiyatlar nakit fiyata taksit farkı eklenerek hesaplanmıştır: " + KATALOG.oran_metni + ".",
+    "Teklif, stok durumuna göre geçerlidir; ürün ölçü ve renkleri sipariş öncesi teyit edilir.",
+    "Kesim, kenar bandı ve nakliye ücretleri ayrıca belirtilmedikçe fiyata dahil değildir.",
+    "Teklifin kabulü, imzalı onay ile siparişe dönüşür.",
+  ].map((s, i) => (i + 1) + ". " + s).join("\n");
+
+  const urunler = new Map(KATALOG.urunler.map((u) => [u.ad, u.f]));   // ad -> [nakit, 3, 6, 9]
+  const $ = (s) => document.querySelector(s);
+  const tl = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 });
+  const para = (kurus) => tl.format(kurus / 100);
+  const kurus = (deger) => Math.round((parseFloat(String(deger).replace(",", ".")) || 0) * 100);
+  const bugun = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const trTarih = (iso) => iso ? iso.split("-").reverse().join(".") : "";
+
+  let durum;   // { alanlar: {...}, odeme: "0", kalemler: [{urun, aciklama, adet, birim, elle}] }
+
+  function bosDurum() {
+    return { alanlar: { no: varsayilanNo(), tarih: bugun(), gecerlilik: "7", kosullar: VARSAYILAN_KOSULLAR, iskonto: "", pesinat: "" },
+             odeme: "0", kalemler: [] };
+  }
+  function varsayilanNo(sira) {
+    const n = sira || +(localStorage.getItem(ANAHTAR + "_sayac") || 1);
+    return TUR === "teklif" ? "TEK-" + new Date().getFullYear() + "-" + String(n).padStart(4, "0") : String(n).padStart(3, "0");
+  }
+  function sonrakiSira() {
+    const m = String(durum.alanlar.no || "").match(/(\d+)\s*$/);
+    const simdiki = m ? +m[1] : 0;
+    const sayac = +(localStorage.getItem(ANAHTAR + "_sayac") || 1);
+    const yeni = Math.max(simdiki, sayac) + 1;
+    localStorage.setItem(ANAHTAR + "_sayac", yeni);
+    return yeni;
+  }
+
+  /* ---------- Kurulum ---------- */
+  function kur() {
+    const dl = document.createElement("datalist");
+    dl.id = "katalog";
+    for (const u of KATALOG.urunler) { const o = document.createElement("option"); o.value = u.ad; dl.appendChild(o); }
+    document.body.appendChild(dl);
+
+    const govde = $("#kalemler tbody");
+    for (let i = 0; i < SATIR; i++) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="no">${i + 1}</td><td><input list="katalog" data-s="urun"></td>` +
+        `<td><textarea class="sig" rows="1" data-s="aciklama"></textarea></td>` +
+        `<td><input type="number" min="0" step="any" data-s="adet"></td><td><input type="number" min="0" step="0.01" data-s="birim"></td><td class="tutar"></td>`;
+      govde.appendChild(tr);
+    }
+    $("#odeme").innerHTML = ODEMELER.map(([d, ad]) =>
+      `<label><input type="radio" name="odeme" value="${d}">${ad}</label>`).join("");
+    if ($("#kdvOran")) $("#kdvOran").textContent = KATALOG.kdv;
+
+    // Tarih kutuları yazdırırken tarayıcı diline bakmadan gg.aa.yyyy görünsün
+    document.querySelectorAll(".sayfa input[type=date]").forEach((el) => el.insertAdjacentHTML("afterend", '<span class="tarih-baski"></span>'));
+
+    document.addEventListener("input", degisti);
+    document.addEventListener("change", degisti);
+
+    durum = yukle();
+    const hash = location.hash.match(/^#teklif=(.+)$/);
+    if (hash && TUR === "siparis") teklifiAl(hash[1]);
+    doldur();
+    hesapla();
+  }
+
+  function yukle() {
+    let d;
+    try { d = JSON.parse(localStorage.getItem(ANAHTAR)); } catch (e) { d = null; }
+    d = d || bosDurum();
+    const firma = JSON.parse(localStorage.getItem(FIRMA) || "{}");
+    Object.assign(d.alanlar, firma);
+    return d;
+  }
+  function kaydet() {
+    localStorage.setItem(ANAHTAR, JSON.stringify(durum));
+    const firma = {};
+    document.querySelectorAll("[data-kalici]").forEach((el) => (firma[el.dataset.k] = el.value));
+    localStorage.setItem(FIRMA, JSON.stringify(firma));
+  }
+
+  function doldur() {
+    document.querySelectorAll("[data-k]").forEach((el) => (el.value = durum.alanlar[el.dataset.k] ?? (el.tagName === "SELECT" ? el.options[0].value : "")));
+    document.querySelectorAll("input[name=odeme]").forEach((r) => (r.checked = r.value === durum.odeme));
+    satirlar().forEach((tr, i) => {
+      const k = durum.kalemler[i] || {};
+      for (const s of ["urun", "aciklama", "adet", "birim"]) tr.querySelector(`[data-s=${s}]`).value = k[s] ?? "";
+      tr.querySelector("[data-s=birim]").classList.toggle("elle", !!k.elle);
+    });
+    hepsiniSigdir();
+    tarihleriYaz();
+  }
+
+  const satirlar = () => [...document.querySelectorAll("#kalemler tbody tr")];
+  const kalem = (i) => (durum.kalemler[i] = durum.kalemler[i] || { urun: "", aciklama: "", adet: "", birim: "", elle: false });
+  const odemeSira = (o) => ODEMELER.findIndex(([d]) => d === o);
+
+  /* Uzun yazı kutuya sığmazsa yazıyı küçült (yazdırırken kesilmesin) */
+  function sigdir(el) {
+    const metin = el.tagName === "INPUT" && ["text", ""].includes(el.getAttribute("type") || "");
+    const kutu = el.tagName === "TEXTAREA" && el.classList.contains("sig");   // iki satıra kadar kayar
+    if (!metin && !kutu) return;
+    el.style.fontSize = "";
+    let boy = parseFloat(getComputedStyle(el).fontSize);
+    const tasiyor = () => metin ? el.scrollWidth > el.clientWidth + 1 : el.scrollHeight > el.clientHeight + 1;
+    while (tasiyor() && boy > 8) { boy -= 0.5; el.style.fontSize = boy + "px"; }
+    if (metin) el.scrollLeft = 0;
+  }
+  const tarihleriYaz = () => document.querySelectorAll(".sayfa input[type=date]").forEach((el) => (el.nextElementSibling.textContent = trTarih(el.value)));
+  const hepsiniSigdir = () => document.querySelectorAll(".sayfa input, .sayfa textarea.sig").forEach(sigdir);
+
+  /* ---------- Olaylar ---------- */
+  function degisti(e) {
+    const el = e.target;
+    if (el.name === "odeme") {
+      durum.odeme = el.value;
+      satirlar().forEach((tr, i) => katalogFiyati(i, tr));
+    } else if (el.dataset.k) {
+      durum.alanlar[el.dataset.k] = el.value;
+    } else if (el.dataset.s) {
+      const tr = el.closest("tr"), i = satirlar().indexOf(tr), k = kalem(i);
+      k[el.dataset.s] = el.value;
+      if (el.dataset.s === "urun") { k.elle = false; katalogFiyati(i, tr); if (urunler.has(k.urun) && !k.adet) { k.adet = "1"; tr.querySelector("[data-s=adet]").value = "1"; } }
+      if (el.dataset.s === "birim") { k.elle = el.value !== "" && !(urunler.has(k.urun) && kurus(el.value) === urunler.get(k.urun)[odemeSira(durum.odeme)] * 100); el.classList.toggle("elle", k.elle); }
+    } else return;
+    sigdir(el);
+    tarihleriYaz();
+    hesapla();
+    kaydet();
+  }
+
+  function katalogFiyati(i, tr) {
+    const k = durum.kalemler[i];
+    if (!k || k.elle || !urunler.has(k.urun)) return;
+    k.birim = String(urunler.get(k.urun)[odemeSira(durum.odeme)]);
+    tr.querySelector("[data-s=birim]").value = k.birim;
+  }
+
+  /* ---------- Hesap ---------- */
+  function birimFiyat(k, odeme) {
+    if (!k.elle && urunler.has(k.urun)) return urunler.get(k.urun)[odemeSira(odeme)] * 100;
+    return kurus(k.birim);
+  }
+  function toplamlar(odeme) {
+    let ara = 0;
+    const tutarlar = durum.kalemler.map((k) => {
+      if (!k) return null;
+      const adet = parseFloat(String(k.adet).replace(",", ".")) || 0;
+      if (!adet && !k.birim) return null;
+      const t = Math.round(adet * birimFiyat(k, odeme));
+      ara += t;
+      return t;
+    });
+    const oran = Math.min(Math.max(parseFloat(String(durum.alanlar.iskonto || "").replace(",", ".")) || 0, 0), 100);
+    const iskonto = Math.round(ara * oran / 100);
+    const genel = ara - iskonto;
+    const matrah = Math.round(genel / (1 + KATALOG.kdv / 100));
+    const pesinat = TUR === "siparis" ? kurus(durum.alanlar.pesinat || 0) : 0;
+    return { tutarlar, ara, iskontoOrani: oran, iskonto, genel, matrah, kdv: genel - matrah, pesinat, kalan: genel - pesinat };
+  }
+  function taksitBol(tutar, n) {
+    const aylik = Math.floor(tutar / n), son = tutar - aylik * (n - 1);
+    return { aylik, son, metin: son === aylik ? `${n} × ${para(aylik)}` : `${n - 1} × ${para(aylik)} + 1 × ${para(son)}` };
+  }
+
+  function hesapla() {
+    const t = toplamlar(durum.odeme);
+    satirlar().forEach((tr, i) => (tr.querySelector(".tutar").textContent = t.tutarlar[i] != null ? para(t.tutarlar[i]) : ""));
+    $("#araToplam").textContent = para(t.ara);
+    $("#iskontoTutar").textContent = t.iskonto ? "− " + para(t.iskonto) : "";
+    $("#genelToplam").textContent = para(t.genel);
+    $("#matrah").textContent = para(t.matrah);
+    $("#kdvTutar").textContent = para(t.kdv);
+    if ($("#kalan")) $("#kalan").textContent = para(t.kalan);
+
+    const n = +durum.odeme;
+    const taban = TUR === "siparis" ? t.kalan : t.genel;
+    $("#taksitBilgi").innerHTML = n > 1 && taban > 0
+      ? `${TUR === "siparis" ? "Kalan" : "Toplam"} ${n} taksitte: <b>${taksitBol(taban, n).metin}</b>`
+      : n === 0 ? "Nakit fiyat uygulanır." : "";
+
+    if (TUR === "teklif") {
+      $("#secenekler").innerHTML = ODEMELER.map(([d, ad]) => {
+        const g = toplamlar(d).genel, nn = +d;
+        const ay = nn ? Math.round(g / nn) : 0;
+        return `<tr class="${d === durum.odeme ? "secili" : ""}"><td>${ad}${nn ? ` <small>(${ay * nn === g ? "" : "≈ "}${para(ay)} / ay)</small>` : ""}</td><td>${para(g)}</td></tr>`;
+      }).join("");
+      const gun = Math.max(parseInt(durum.alanlar.gecerlilik, 10) || 7, 1);
+      const son = durum.alanlar.tarih ? new Date(durum.alanlar.tarih + "T00:00:00Z") : null;
+      if (son) son.setUTCDate(son.getUTCDate() + gun);
+      const sonIso = son ? son.toISOString().slice(0, 10) : "";
+      const doldu = sonIso && sonIso < bugun();
+      $("#sonTarih").textContent = trTarih(sonIso) + (doldu ? " — SÜRESİ DOLDU" : "");
+      $("#sonTarih").style.color = doldu ? "var(--kirmizi)" : "";
+      $("#gecerlilikMetni").innerHTML = `Bu teklif <b>${trTarih(durum.alanlar.tarih)}</b> tarihinden itibaren <b>${gun} gün</b> geçerlidir. Son geçerlilik tarihi: <b>${trTarih(sonIso)}</b>.`;
+    }
+    return t;
+  }
+
+  /* ---------- Teklif → sipariş ---------- */
+  function sipariseCevir() {
+    const a = durum.alanlar;
+    const veri = { teklif_no: a.no, musteri_ad: a.musteri_ad, musteri_tel: a.musteri_tel, musteri_adres: a.musteri_adres,
+      iskonto: a.iskonto, odeme: durum.odeme, konu: a.konu,
+      kalemler: durum.kalemler.filter((k) => k && (k.urun || k.adet || k.birim)) };
+    const kod = btoa(unescape(encodeURIComponent(JSON.stringify(veri))));
+    window.open(KATALOG.siparis_dosyasi + "#teklif=" + kod, "_blank");
+  }
+  function teklifiAl(kod) {
+    let v;
+    try { v = JSON.parse(decodeURIComponent(escape(atob(kod)))); } catch (e) { return; }
+    const firma = Object.fromEntries(Object.entries(durum.alanlar).filter(([k]) => k.startsWith("firma_")));
+    durum = bosDurum();
+    Object.assign(durum.alanlar, firma, { no: varsayilanNo(sonrakiSiraTeklifIcin()) });
+    for (const k of ["teklif_no", "musteri_ad", "musteri_tel", "musteri_adres", "iskonto"]) durum.alanlar[k] = v[k] || "";
+    durum.alanlar.notlar = (v.konu ? v.konu + " — " : "") + v.teklif_no + " numaralı tekliften çevrildi.";
+    durum.odeme = v.odeme || "0";
+    durum.kalemler = (v.kalemler || []).slice(0, SATIR);
+    history.replaceState(null, "", location.pathname + location.search);
+    kaydet();
+  }
+  function sonrakiSiraTeklifIcin() {
+    // Kayıtlı bir sipariş taslağı varsa onun numarasından sonrakini al; yoksa sayaçtaki numarayı kullan.
+    if (!localStorage.getItem(ANAHTAR)) return +(localStorage.getItem(ANAHTAR + "_sayac") || 1);
+    return sonrakiSira();
+  }
+
+  /* ---------- Butonlar ---------- */
+  function yeni() {
+    if (!confirm((TUR === "teklif" ? "Yeni teklif" : "Yeni sipariş") + " açılsın mı? Mevcut formdaki bilgiler silinir (firma bilgileri kalır).")) return;
+    const sira = sonrakiSira();
+    const firma = Object.fromEntries(Object.entries(durum.alanlar).filter(([k]) => k.startsWith("firma_") || k === "hazirlayan"));
+    durum = bosDurum();
+    Object.assign(durum.alanlar, firma, { no: varsayilanNo(sira) });
+    doldur(); hesapla(); kaydet();
+  }
+  function temizle() {
+    if (!confirm("Form temizlensin mi? Numara ve tarih kalır.")) return;
+    const { no, tarih } = durum.alanlar;
+    const firma = Object.fromEntries(Object.entries(durum.alanlar).filter(([k]) => k.startsWith("firma_") || k === "hazirlayan"));
+    durum = bosDurum();
+    Object.assign(durum.alanlar, firma, { no, tarih });
+    doldur(); hesapla(); kaydet();
+  }
+
+  kur();
+  return { yeni, temizle, sipariseCevir, ozet: () => toplamlar(durum.odeme), durum: () => durum, taksitBol };
+})();
+
+</script>
+</body>
+</html>

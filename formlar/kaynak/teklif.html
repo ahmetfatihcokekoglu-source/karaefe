@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaefe Fiyat Teklifi</title>
+<style>
+{{CSS}}
+.gecerlilik { background: var(--krem); border-left: 3px solid var(--kirmizi); padding: 1.2mm 2.5mm; font-size: 8.8pt; margin-bottom: 1.5mm; }
+table.secenek { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 1mm; }
+table.secenek td { padding: .5mm 1.5mm; border-bottom: 1px solid var(--cizgi); }
+table.secenek td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+table.secenek tr.secili td { color: var(--kirmizi); font-weight: 700; }
+</style>
+</head>
+<body data-form="teklif" data-satir="12">
+<div class="arac">
+  <button class="ana" onclick="window.print()">Yazdır / PDF</button>
+  <button class="ana" onclick="Form.sipariseCevir()">Siparişe çevir</button>
+  <button onclick="Form.yeni()">Yeni teklif</button>
+  <button onclick="Form.temizle()">Formu temizle</button>
+  <span class="bilgi">Sarı alanlar doldurulur. “Siparişe çevir” aynı müşteri ve kalemlerle sipariş formunu açar.</span>
+</div>
+
+<div class="sayfa">
+  <div class="ust">
+    <div class="logo"><b>KARAEFE</b><span>Orman Ürünleri</span></div>
+    <div class="firma">
+      <input data-k="firma_adres" data-kalici placeholder="Firma adresi">
+      <input data-k="firma_iletisim" data-kalici placeholder="Telefon · e-posta · web">
+    </div>
+    <div class="belge">
+      <h1>Fiyat Teklifi</h1>
+      <table>
+        <tr><td>Teklif No</td><td><input data-k="no" id="belgeNo"></td></tr>
+        <tr><td>Tarih</td><td><input type="date" required data-k="tarih" id="tarih"></td></tr>
+        <tr><td>Geçerlilik (gün)</td><td><input type="number" min="1" step="1" data-k="gecerlilik" id="gecerlilik"></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="iki">
+    <div class="kutu"><h2>Sayın</h2><div class="ic alanlar">
+      <label>Ad Soyad / Firma</label><input data-k="musteri_ad">
+      <label>Telefon</label><input data-k="musteri_tel">
+      <label>Adres</label><textarea class="sig" rows="1" data-k="musteri_adres"></textarea>
+    </div></div>
+    <div class="kutu"><h2>Teklif</h2><div class="ic alanlar">
+      <label>Konu / proje</label><input data-k="konu" placeholder="ör. mutfak dolabı malzemesi">
+      <label>Hazırlayan</label><input data-k="hazirlayan" data-kalici>
+      <label>Son geçerlilik</label><b id="sonTarih"></b>
+    </div></div>
+  </div>
+
+  <table class="kalem" id="kalemler">
+    <colgroup><col style="width:7mm"><col><col style="width:32mm"><col style="width:12mm"><col style="width:19mm"><col style="width:25mm"></colgroup>
+    <thead><tr><th>#</th><th>Ürün (fiyat listesinden)</th><th>Açıklama / kesim / bant</th><th class="s">Adet</th><th class="s">Birim ₺</th><th class="s">Tutar</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="alt">
+    <div class="kutu kosullar" style="display:flex;flex-direction:column"><h2>Teklif koşulları</h2><div class="ic" style="flex:1;display:flex;flex-direction:column">
+      <div class="gecerlilik" id="gecerlilikMetni"></div>
+      <textarea data-k="kosullar" style="flex:1"></textarea>
+    </div></div>
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <div class="kutu"><h2>Ödeme şekli</h2><div class="ic">
+        <div class="odeme" id="odeme"></div>
+        <table class="secenek" id="secenekler"></table>
+        <div class="taksit-bilgi" id="taksitBilgi"></div>
+      </div></div>
+      <div class="kutu"><table class="toplam">
+        <tr><td>Ara toplam</td><td id="araToplam"></td></tr>
+        <tr><td>İskonto % <input type="number" step="0.01" min="0" max="100" data-k="iskonto" id="iskonto"></td><td id="iskontoTutar"></td></tr>
+        <tr class="genel"><td>TEKLİF TOPLAMI</td><td id="genelToplam"></td></tr>
+        <tr class="kucuk"><td>KDV (%<span id="kdvOran"></span>) dahil · matrah</td><td id="matrah"></td></tr>
+        <tr class="kucuk"><td>İçindeki KDV</td><td id="kdvTutar"></td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="imza">
+    <div>Teklifi veren (Karaefe)<small>Ad Soyad · İmza</small></div>
+    <div>Teklifi kabul ediyorum (Müşteri)<small>Ad Soyad · İmza · Tarih</small></div>
+  </div>
+  <div class="dip"><span>Fiyatlar KDV dahildir. Taksitli fiyatlar nakit fiyattan taksit farkı eklenerek hesaplanır.</span><span>Fiyat listesi: {{LISTE_TARIHI}}</span></div>
+</div>
+
+<script>
+{{KATALOG}}
+{{JS}}
+</script>
+</body>
+</html>
